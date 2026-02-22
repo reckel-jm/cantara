@@ -10,9 +10,10 @@ uses
   StdCtrls, ExtCtrls, Buttons, Menus, Present, settings, info, INIFiles,
   DefaultTranslator, Clipbrd,
   lyrics, LCLTranslator, songeditor, SongTeX, welcome, Slides,
-  FormFulltextSearch, PPTX, PresentationCanvas,
+  FormFulltextSearch, PPTX, PresentationCanvas, PresentationModels,
   formMarkupExport, imageexport, textfilehandler, CantaraStandardDialogs,
-  presentationcontroller, Types,bgrabitmap, BGRABitmapTypes, FlatpakHandling
+  presentationcontroller, Types, bgrabitmap, BGRABitmapTypes, FlatpakHandling,
+  FormSongStyle, SelectionJSON
   ;
 
 type
@@ -82,6 +83,7 @@ type
     PnlSplitter: TSplitter;
     Separator1: TMenuItem;
     SlideTextListBox: TListBox;
+    itemEditSongStyle: TMenuItem;
     SongPopupMenu: TPopupMenu;
     SaveDialog: TSaveDialog;
     SplitterContentImage: TSplitter;
@@ -154,6 +156,7 @@ type
       Shift: TShiftState);
     procedure SlideTextListBoxMeasureItem(Control: TWinControl; Index: Integer;
       var AHeight: Integer);
+    procedure itemEditSongStyleClick(Sender: TObject);
     procedure SongPopupMenuPopup(Sender: TObject);
     procedure TimerUpdateScreenTimer(Sender: TObject);
     { Updates the Song Position in lbxSSelected during a presentation }
@@ -168,6 +171,8 @@ type
       changed by the user so that the automatic detection will get inactive.
     }
     MultiScreenCheckBoxHasBeenManuallyChanged: Boolean;
+    { Per-song custom style overrides (key=FilePath, Objects=TCustomSongStyleEntry) }
+    FCustomSongStyles: TStringList;
     { The initial position of the panel for multiscreen
       when presentation gets started }
     PanelMultiScreenLeft: Integer;
@@ -183,9 +188,18 @@ type
     { Filters the Listbox lbxSRepo after a search pattern. If s is empty, no filter will be applied.
     @param(s: the search pattern) }
     procedure FilterListBox(s: String);
+    { Per-song style helpers }
+    function  GetCustomStyleForSong(const FilePath: String;
+      out AStyle: TPresentationStyleSettings): Boolean;
+    procedure SetCustomStyleForSong(const FilePath: String;
+      const AStyle: TPresentationStyleSettings);
+    procedure RemoveCustomStyleForSong(const FilePath: String);
+    function  FindFileInRepoRecursive(const RepoPath, Filename: String): String;
     procedure BringToFront;
     procedure ExportSelectionAsTeXFile(var FilePath: String);
     function ImportSongTeXFileAsSelection(FilePath: String): Boolean;
+    procedure ExportSelectionAsJsonFile(const FilePath: String);
+    function  ImportSelectionFromJsonFile(const FilePath: String): Boolean;
     { Saves the Selection at the place FilePath
       @param(FilePath: The full File Path where to save the song selection)
     }
@@ -239,6 +253,18 @@ implementation
 
 {$R *.lfm}
 
+type
+  TCustomSongStyleEntry = class
+    PresentationStyleSettings: TPresentationStyleSettings;
+    destructor Destroy; override;
+  end;
+
+destructor TCustomSongStyleEntry.Destroy;
+begin
+  DestroyPresentationStyleSettings(PresentationStyleSettings);
+  inherited;
+end;
+
 { TfrmSongs }
 
 procedure TfrmSongs.loadRepo(repoPath: String);
@@ -260,8 +286,9 @@ begin
     SongInList := False;
     for i := 0 to lbxSSelected.Count-1 do
     begin
-      if TRepoFile(lbxSSelected.Items.Objects[i]).FilePath = song.FilePath then
-         SongInList := True;
+      if (lbxSSelected.Items.Objects[i] <> nil) and
+         (TRepoFile(lbxSSelected.Items.Objects[i]).FilePath = song.FilePath) then
+        SongInList := True;
     end;
     if not SongInList then song.Free;
   end;
@@ -418,11 +445,11 @@ begin
   begin
     for i := 0 to anz - 1 do
       if AnsiContainsText(repo[i].Name, s) = True then
-        lbxSRepo.Items.add(repo[i].Name);
+        lbxSRepo.Items.AddObject(repo[i].Name, repo[i]);
   end
   else
     for i := 0 to anz - 1 do
-      lbxSRepo.Items.add(repo[i].Name);
+      lbxSRepo.Items.AddObject(repo[i].Name, repo[i]);
 end;
 
 procedure TfrmSongs.itemEndClick(Sender: TObject);
@@ -538,6 +565,8 @@ begin
   lbxSSelected.Clear;
   if ExtractFileExt(FilePath) = '.songtex' then
     SongTexFileIsSelection := ImportSongTeXFileAsSelection(FilePath)
+  else if ExtractFileExt(FilePath) = '.json' then
+    ImportSelectionFromJsonFile(FilePath)
   else if ExtractFileExt(FilePath) = '.csswc' then
   begin
     { This is really depreciated and should not be used anymore... }
@@ -607,31 +636,20 @@ begin
     Exit;
   if (CallingListbox.ItemIndex >= 0) then
   begin
-    frmSongEdit.Show;
+    repoFile := TRepoFile(CallingListbox.Items.Objects[CallingListbox.ItemIndex]);
+    if repoFile = nil then Exit;
     frmSongEdit.loadRepo(repo);
-    Application.ProcessMessages;
-    for i := 0 to length(repo) - 1 do
-    begin
-      if repo[i].Name = CallingListbox.Items[CallingListbox.ItemIndex] then
-      begin
-        repoFile := repo[i];
-        Break;
-      end;
-    end;
     for i := 0 to frmSongEdit.lsSongs.Count - 1 do
     begin
-      if frmSongEdit.lsSongs.Items[i] = repoFile.FileName then
+      if TRepoFile(frmSongEdit.lsSongs.Items.Objects[i]) = repoFile then
       begin
-        try
-          frmSongEdit.lsSongs.ItemIndex := i;
-          Application.ProcessMessages;
-          frmSongEdit.Repaint;
-          frmSongEdit.lsSongsClick(frmSongs);
-        finally
-        end;
+        frmSongEdit.lsSongs.ItemIndex := i;
         Break;
       end;
     end;
+    frmSongEdit.Show;
+    Application.ProcessMessages;
+    frmSongEdit.lsSongsClick(frmSongs);
   end;
 end;
 
@@ -650,7 +668,15 @@ begin
   if ExecuteCantaraFileDialog(SaveDialog) then
   begin
     FileName := SaveDialog.FileName;
-    if ExtractFileExt(FileName) = '' then FileName := FileName + '.songtex';
+    if ExtractFileExt(FileName) = '' then
+    begin
+      if SaveDialog.FilterIndex = 1 then
+        FileName := FileName + '.selection.json'
+      else if SaveDialog.FilterIndex = 2 then
+        FileName := FileName + '.songtex'
+      else
+        FileName := FileName + '.csswc';
+    end;
     SaveSelection(FileName);
     LoadedSongSelectionFilePath := FileName;
     PanelSongTeXStatus.Visible := True;
@@ -670,7 +696,7 @@ procedure TfrmSongs.itemSelectAllSongsClick(Sender: TObject);
 var i: Integer;
 begin
   for i := 0 to lbxSRepo.Count-1 do
-    lbxSSelected.Items.Add(lbxSRepo.Items.Strings[i]);
+    lbxSSelected.Items.AddObject(lbxSRepo.Items.Strings[i], lbxSRepo.Items.Objects[i]);
 end;
 
 procedure TfrmSongs.SaveSelection(var FilePath: String);
@@ -679,6 +705,8 @@ begin
   TextFileHandler := TTextFileHandler.Create;
   if ExtractFileExt(FilePath) = '.songtex' then
     ExportSelectionAsTeXFile(FilePath)
+  else if ExtractFileExt(FilePath) = '.json' then
+    ExportSelectionAsJsonFile(FilePath)
   else if ExtractFileExt(FilePath) = '.csswc' then
   begin
     { This is really depreciated and should not be used anymore... }
@@ -766,7 +794,7 @@ begin
   try
     if lbxSRepo.ItemIndex < 0 then Exit;
     if (Source Is TListBox) And ((Source As TListBox).Name = 'lbxSRepo') then
-      lbxSSelected.Items.Add(lbxSRepo.Items.Strings[lbxSRepo.ItemIndex])
+      lbxSSelected.Items.AddObject(lbxSRepo.Items.Strings[lbxSRepo.ItemIndex], lbxSRepo.Items.Objects[lbxSRepo.ItemIndex])
     else if (Source Is TListBox) And ((Source As TListBox).Name = 'lbxSselected') then
     begin
       DropPoint.X := X;
@@ -829,6 +857,7 @@ begin
   PanelSongTeXStatus.Caption := '';
 
   Self.LoadedSongList := TSongList.Create;
+  FCustomSongStyles := TStringList.Create;
 
   // load home directory into file/folder dialogs
   OpenDialog.InitialDir := GetUserDir;
@@ -849,6 +878,9 @@ begin
      LoadedSongList.Destroy;
   finally
   end;
+  for i := 0 to FCustomSongStyles.Count - 1 do
+    FCustomSongStyles.Objects[i].Free;
+  FCustomSongStyles.Free;
 end;
 
 procedure TfrmSongs.FormDropFiles(Sender: TObject; const FileNames: array of String);
@@ -1049,6 +1081,7 @@ begin
 
   for i := 0 to lbxSSelected.Count - 1 do
   begin
+    if lbxSSelected.Items.Objects[i] = nil then Continue;
     Song := lyrics.TSong.Create;
     //Get Song Name
     songname := TRepoFile(lbxSSelected.Items.Objects[i]).Name;
@@ -1067,6 +1100,11 @@ procedure TfrmSongs.CreateSongListDataAndLoadItIntoSlideList(ASlideList: TSlideL
 var
   Song: TSong;
   SongSlideList: TSlideList;
+  HasOverride: Boolean;
+  OverrideStyle, ManualStyle: TPresentationStyleSettings;
+  BgFilename, BgFilePath: String;
+  NewFont: TFont;
+  k, SlidesAddedBefore: Integer;
 begin
   if Self.ProgramMode = ModeSelection then
   begin
@@ -1081,7 +1119,51 @@ begin
   begin
     SongSlideList := CreatePresentationDataFromSong(Song,
       frmSettings.ExportSlideSettings(), PresentationSlideCounter);
+    SlidesAddedBefore := ASlideList.Count;
     ASlideList.AddList(SongSlideList);
+
+    // Determine per-song style override
+    HasOverride := False;
+
+    // Auto: background-image metadata tag
+    if Song.MetaDict.IndexOf('background-image') >= 0 then
+    begin
+      BgFilename := Trim(Song.MetaDict['background-image']);
+      BgFilePath := FindFileInRepoRecursive(frmSettings.edtRepoPath.Text, BgFilename);
+      if BgFilePath <> '' then
+      begin
+        OverrideStyle := frmSettings.ExportPresentationStyleSettings;
+        OverrideStyle.ShowBackgroundImage := True;
+        OverrideStyle.BackgroundImageFilePath := BgFilePath;
+        HasOverride := True;
+      end;
+    end;
+
+    // Manual override wins over auto
+    if GetCustomStyleForSong(Song.CompleteFilePath, ManualStyle) then
+    begin
+      if HasOverride then DestroyPresentationStyleSettings(OverrideStyle);
+      OverrideStyle := ManualStyle;
+      HasOverride := True;
+    end;
+
+    // Stamp all slides of this song with the override
+    if HasOverride then
+    begin
+      for k := SlidesAddedBefore to ASlideList.Count - 1 do
+      begin
+        ASlideList.Items[k].HasCustomStyle := True;
+        ASlideList.Items[k].CustomStyle := OverrideStyle;
+        // Each slide needs its own TFont instance (avoid double-free on destroy).
+        // Guard against nil Font: fall back to system defaults if unset.
+        NewFont := TFont.Create;
+        if Assigned(OverrideStyle.Font) then
+          NewFont.Assign(OverrideStyle.Font);
+        ASlideList.Items[k].CustomStyle.Font := NewFont;
+      end;
+      DestroyPresentationStyleSettings(OverrideStyle);
+    end;
+
     SongSlideList.Destroy;
   end;
 end;
@@ -1235,9 +1317,127 @@ begin
   ABitmap.Destroy;
 end;
 
+function TfrmSongs.FindFileInRepoRecursive(const RepoPath, Filename: String): String;
+var
+  Found: TStringList;
+begin
+  Result := '';
+  Found := FindAllFiles(RepoPath, Filename, True);
+  try
+    if Found.Count > 0 then
+      Result := Found[0];
+  finally
+    Found.Free;
+  end;
+end;
+
+function TfrmSongs.GetCustomStyleForSong(const FilePath: String;
+  out AStyle: TPresentationStyleSettings): Boolean;
+var
+  Idx: Integer;
+  Entry: TCustomSongStyleEntry;
+begin
+  Idx := FCustomSongStyles.IndexOf(FilePath);
+  if Idx < 0 then
+  begin
+    Result := False;
+    Exit;
+  end;
+  Entry := TCustomSongStyleEntry(FCustomSongStyles.Objects[Idx]);
+  // Return a deep copy so caller owns the Font
+  AStyle := Entry.PresentationStyleSettings;
+  AStyle.Font := TFont.Create;
+  if Assigned(Entry.PresentationStyleSettings.Font) then
+    AStyle.Font.Assign(Entry.PresentationStyleSettings.Font);
+  Result := True;
+end;
+
+procedure TfrmSongs.SetCustomStyleForSong(const FilePath: String;
+  const AStyle: TPresentationStyleSettings);
+var
+  Idx: Integer;
+  Entry: TCustomSongStyleEntry;
+begin
+  Idx := FCustomSongStyles.IndexOf(FilePath);
+  if Idx >= 0 then
+  begin
+    // Replace existing entry
+    FCustomSongStyles.Objects[Idx].Free;
+    Entry := TCustomSongStyleEntry.Create;
+    Entry.PresentationStyleSettings := AStyle;
+    Entry.PresentationStyleSettings.Font := TFont.Create;
+    if Assigned(AStyle.Font) then
+      Entry.PresentationStyleSettings.Font.Assign(AStyle.Font);
+    FCustomSongStyles.Objects[Idx] := Entry;
+  end
+  else
+  begin
+    Entry := TCustomSongStyleEntry.Create;
+    Entry.PresentationStyleSettings := AStyle;
+    Entry.PresentationStyleSettings.Font := TFont.Create;
+    if Assigned(AStyle.Font) then
+      Entry.PresentationStyleSettings.Font.Assign(AStyle.Font);
+    FCustomSongStyles.AddObject(FilePath, Entry);
+  end;
+end;
+
+procedure TfrmSongs.RemoveCustomStyleForSong(const FilePath: String);
+var
+  Idx: Integer;
+begin
+  Idx := FCustomSongStyles.IndexOf(FilePath);
+  if Idx >= 0 then
+  begin
+    FCustomSongStyles.Objects[Idx].Free;
+    FCustomSongStyles.Delete(Idx);
+  end;
+end;
+
+procedure TfrmSongs.itemEditSongStyleClick(Sender: TObject);
+var
+  RepoFile: TRepoFile;
+  ExistingStyle, GlobalStyle, NewStyle: TPresentationStyleSettings;
+  HasExisting: Boolean;
+begin
+  if lbxSSelected.ItemIndex < 0 then Exit;
+  RepoFile := TRepoFile(lbxSSelected.Items.Objects[lbxSSelected.ItemIndex]);
+  if RepoFile = nil then Exit;
+
+  HasExisting := GetCustomStyleForSong(RepoFile.FilePath, ExistingStyle);
+  GlobalStyle := frmSettings.ExportPresentationStyleSettings;
+  try
+    if HasExisting then
+    begin
+      frmSongStyle.LoadFromStyle(ExistingStyle, True);
+      DestroyPresentationStyleSettings(ExistingStyle);
+    end
+    else
+      frmSongStyle.LoadFromStyle(GlobalStyle, False);
+  finally
+    DestroyPresentationStyleSettings(GlobalStyle);
+  end;
+
+  if frmSongStyle.ShowModal = mrOK then
+  begin
+    if frmSongStyle.ResetToDefault then
+      RemoveCustomStyleForSong(RepoFile.FilePath)
+    else
+    begin
+      NewStyle := frmSongStyle.ExportStyle;
+      SetCustomStyleForSong(RepoFile.FilePath, NewStyle);
+      DestroyPresentationStyleSettings(NewStyle);
+    end;
+  end;
+end;
+
 procedure TfrmSongs.SongPopupMenuPopup(Sender: TObject);
 begin
-  itemOpenInEditor.Visible := (lbxSRepo.ItemIndex >= 0);
+  itemOpenInEditor.Visible :=
+    ((SongPopupMenu.PopupComponent = lbxSRepo) and (lbxSRepo.ItemIndex >= 0)) or
+    ((SongPopupMenu.PopupComponent = lbxSSelected) and (lbxSSelected.ItemIndex >= 0));
+  itemEditSongStyle.Visible :=
+    (SongPopupMenu.PopupComponent = lbxSSelected) and
+    (lbxSSelected.ItemIndex >= 0);
 end;
 
 procedure TfrmSongs.TimerUpdateScreenTimer(Sender: TObject);
@@ -1394,6 +1594,7 @@ var
   RepoFileStrings: TStringList;
   songname, songextension: String;
   DateTimeStr: String;
+  SongRepoFile: TRepoFile;
 begin
   RepoPath := frmSettings.edtRepoPath.Text;
   SongTeXFile := TSongTeXFile.Create;
@@ -1409,10 +1610,14 @@ begin
       RepoFileStrings.LoadFromFile(RepoPath + PathDelim + NextFileName);
       if RepoFileStrings.Equals(SongTeXFile.NextSongFile) then
       begin
-        // Add the entry from local repo
+        // File exists and is identical — use the existing repo entry
         if SongTexFile.SongTeXIsSelection then
-          lbxSSelected.Items.Add(Copy(NextFileName, 1,
-            Length(NextFileName) - Length(ExtractFileExt(NextFileName))));
+        begin
+          SongName := Copy(NextFileName, 1,
+            Length(NextFileName) - Length(ExtractFileExt(NextFileName)));
+          SongRepoFile := FindSong(SongName);
+          lbxSSelected.Items.AddObject(SongName, SongRepoFile);
+        end;
       end
       else // The song is available but not equal
       begin
@@ -1424,9 +1629,13 @@ begin
         SongName := SongName + ' [' + DateTimeStr + ']';
         SongTeXFile.NextSongFile.SaveToFile(RepoPath + PathDelim +
           SongName + SongExtension);
-        if SongTexFile.SongTeXIsSelection then
-          lbxSSelected.Items.Add(SongName);
+        // Reload repo before adding to selection so FindSong can locate the new file
         ItemReloadSongListClick(nil);
+        if SongTexFile.SongTeXIsSelection then
+        begin
+          SongRepoFile := FindSong(SongName);
+          lbxSSelected.Items.AddObject(SongName, SongRepoFile);
+        end;
       end;
       FreeAndNil(RepoFileStrings);
     end
@@ -1435,14 +1644,159 @@ begin
       SongTeXFile.NextSongFile.SaveToFile(RepoPath + PathDelim + NextFileName);
       SongName := Copy(NextFileName, 1, Length(NextFileName) - Length(
         ExtractFileExt(NextFileName)));
-      if SongTexFile.SongTeXIsSelection then
-        lbxSSelected.Items.Add(SongName);
+      // Reload repo before adding to selection so FindSong can locate the new file
       ItemReloadSongListClick(nil);
+      if SongTexFile.SongTeXIsSelection then
+      begin
+        SongRepoFile := FindSong(SongName);
+        lbxSSelected.Items.AddObject(SongName, SongRepoFile);
+      end;
     end;
     NextFileName := SongTexFile.HasNextSongfile;
   end;
   Result := SongTexFile.SongTeXIsSelection;
   SongTexFile.Destroy;
+end;
+
+procedure TfrmSongs.ExportSelectionAsJsonFile(const FilePath: String);
+var
+  JSONFile: TSelectionJSONFile;
+  i: Integer;
+  SongFile: TRepoFile;
+  HasStyle: Boolean;
+  Style: TPresentationStyleSettings;
+begin
+  JSONFile := TSelectionJSONFile.Create;
+  try
+    for i := 0 to lbxSSelected.Count - 1 do
+    begin
+      SongFile := FindSong(lbxSSelected.Items.Strings[i]);
+      if SongFile = nil then Continue;
+      HasStyle := GetCustomStyleForSong(SongFile.FilePath, Style);
+      try
+        JSONFile.AddSong(SongFile.FilePath, SongFile.FileName, HasStyle, Style);
+      finally
+        if HasStyle then DestroyPresentationStyleSettings(Style);
+      end;
+    end;
+    JSONFile.SaveToFile(FilePath);
+  finally
+    JSONFile.Free;
+  end;
+end;
+
+function TfrmSongs.ImportSelectionFromJsonFile(const FilePath: String): Boolean;
+var
+  JSONFile: TSelectionJSONFile;
+  i: Integer;
+  RepoPath, FinalFileName, FullPath, BgPath: String;
+  SongExt, SongNameBase, DateTimeStr: String;
+  ExistingContent, NewContentSL: TStringList;
+  Style: TPresentationStyleSettings;
+  FS: TFileStream;
+  SongRepoFile: TRepoFile;
+begin
+  Result := True; // JSON selections are always a selection, never an archive
+  RepoPath := frmSettings.edtRepoPath.Text;
+
+  JSONFile := TSelectionJSONFile.Create;
+  try
+    JSONFile.LoadFromFile(FilePath);
+
+    for i := 0 to High(JSONFile.Songs) do
+    begin
+      FinalFileName := JSONFile.Songs[i].FileName;
+      FullPath := RepoPath + PathDelim + FinalFileName;
+
+      { --- Song file: check repo and save if needed --- }
+      if FileExists(FullPath) then
+      begin
+        ExistingContent := TStringList.Create;
+        NewContentSL    := TStringList.Create;
+        try
+          ExistingContent.LoadFromFile(FullPath);
+          NewContentSL.Text := JSONFile.Songs[i].FileContent;
+          if not ExistingContent.Equals(NewContentSL) then
+          begin
+            // Different content — save under a [YYYY-MM-DD] suffix
+            SongExt      := ExtractFileExt(FinalFileName);
+            SongNameBase := Copy(FinalFileName, 1,
+              Length(FinalFileName) - Length(SongExt));
+            DateTimeToString(DateTimeStr, 'yyyy-mm-dd', Now);
+            FinalFileName := SongNameBase + ' [' + DateTimeStr + ']' + SongExt;
+            FullPath := RepoPath + PathDelim + FinalFileName;
+            FS := TFileStream.Create(FullPath, fmCreate);
+            try
+              if Length(JSONFile.Songs[i].FileContent) > 0 then
+                FS.Write(JSONFile.Songs[i].FileContent[1],
+                  Length(JSONFile.Songs[i].FileContent));
+            finally
+              FS.Free;
+            end;
+            ItemReloadSongListClick(nil);
+          end;
+          // else: file exists and is identical — use it as-is
+        finally
+          FreeAndNil(ExistingContent);
+          FreeAndNil(NewContentSL);
+        end;
+      end
+      else
+      begin
+        // File does not exist — save it
+        FS := TFileStream.Create(FullPath, fmCreate);
+        try
+          if Length(JSONFile.Songs[i].FileContent) > 0 then
+            FS.Write(JSONFile.Songs[i].FileContent[1],
+              Length(JSONFile.Songs[i].FileContent));
+        finally
+          FS.Free;
+        end;
+        ItemReloadSongListClick(nil);
+      end;
+
+      // Add the (possibly renamed) song name to the selection.
+      // FindSong returns the TRepoFile from the repo array (populated by
+      // loadRepo/ItemReloadSongListClick). AddObject is essential — bare
+      // Items.Add leaves a nil object pointer that crashes CreateSongListData.
+      SongNameBase := Copy(FinalFileName, 1,
+        Length(FinalFileName) - Length(ExtractFileExt(FinalFileName)));
+      SongRepoFile := FindSong(SongNameBase);
+      lbxSSelected.Items.AddObject(SongNameBase, SongRepoFile);
+
+      { --- Custom style: restore if present --- }
+      if JSONFile.Songs[i].Style.HasCustomStyle then
+      begin
+        // Save background image to repo dir if data is present
+        BgPath := '';
+        if JSONFile.Songs[i].BackgroundImageData <> '' then
+        begin
+          BgPath := RepoPath + PathDelim +
+            JSONFile.Songs[i].Style.BackgroundImageFilename;
+          if not FileExists(BgPath) then
+          begin
+            FS := TFileStream.Create(BgPath, fmCreate);
+            try
+              FS.Write(JSONFile.Songs[i].BackgroundImageData[1],
+                Length(JSONFile.Songs[i].BackgroundImageData));
+            finally
+              FS.Free;
+            end;
+          end;
+        end;
+
+        Style := JSONFile.SongStyleToPresSettings(i);
+        try
+          Style.BackgroundImageFilePath := BgPath;
+          SetCustomStyleForSong(FullPath, Style);
+        finally
+          DestroyPresentationStyleSettings(Style);
+        end;
+      end;
+    end;
+  finally
+    JSONFile.Free;
+  end;
 end;
 
 end.

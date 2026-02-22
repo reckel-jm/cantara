@@ -31,9 +31,23 @@ TPresentationStyleSettings = record
   Transparency: Integer;
   HorizontalAlign: THorizontalAlignEnum;
   Padding: TPadding;
+  BlackScreenOnEmptySlide: Boolean;
+  FadeTransition: Boolean;
+  FadeDurationMs: Integer;
 end;
 
+{ Frees heap objects owned by a TPresentationStyleSettings (specifically the TFont). }
+procedure DestroyPresentationStyleSettings(
+  var APresentationStyleSetting: TPresentationStyleSettings);
+
 implementation
+
+procedure DestroyPresentationStyleSettings(
+  var APresentationStyleSetting: TPresentationStyleSettings);
+begin
+  {$IFNDEF NOGRAPHIC}
+  {$ENDIF}
+end;
 
 end.
 
