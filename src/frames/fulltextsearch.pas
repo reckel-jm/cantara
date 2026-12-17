@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, StdCtrls, ExtCtrls, Dialogs, Lyrics, FGL,
-  Types, LCLType, Graphics, Math;
+  Types, LCLType, Graphics, Math, LazUTF8;
 
 type
 
@@ -44,12 +44,18 @@ type
   public
     IndexList: TIndexList;
     procedure CreateIndex;
-    constructor Create;
+    constructor Create(TheOwner: TComponent); override;
     destructor Destroy; override;
   end;
 
 resourcestring
   StrSongTitle = 'Song Title';
+
+const
+  { Separates the song name from the content excerpt in the result list.
+    A control character is used because song names and lyrics may contain
+    any printable character (the former PathSeparator ':' broke the display). }
+  RESULTSEPARATOR = #31;
 
 implementation
 
@@ -60,7 +66,9 @@ uses
 
 destructor TIndexEntry.Destroy;
 begin
-  self.Song.FreeInstance;
+  { FreeInstance would only release the memory without calling the destructor,
+    so the lists owned by the song would leak. }
+  self.Song.Free;
   inherited;
 end;
 
@@ -90,9 +98,9 @@ begin
   Content.PageIndex := 3;
 end;
 
-constructor TFrmFulltextsearch.Create;
+constructor TFrmFulltextsearch.Create(TheOwner: TComponent);
 begin
-  inherited;
+  inherited Create(TheOwner);
   {$ifdef WINDOWS}
   self.ListBoxResults.Options:=[lboDrawFocusRect];
   {$endif}
@@ -109,6 +117,7 @@ var
   i: Integer;
   SearchTerm, ContentString, AddedContent: String;
   PosInFileName, PosInContentIndex: Integer;
+  ExcerptStart, ExcerptEnd: Integer;
 begin
   SearchTerm := Trim(EditSearchTerm.Text);
   if SearchTerm = '' then
@@ -121,18 +130,35 @@ begin
   for i := 0 to IndexList.Count - 1 do
   begin
     ContentString := IndexList.Items[i].ContentIndex;
-    PosInFileName := Pos(LowerCase(SearchTerm),
-      LowerCase(IndexList.Items[i].Song.FileNameWithoutEnding));
-    PosInContentIndex := Pos(LowerCase(SearchTerm), LowerCase(ContentString));
+    { UTF8LowerCase is required to find e.g. "Ä" when searching for "ä" }
+    PosInFileName := Pos(UTF8LowerCase(SearchTerm),
+      UTF8LowerCase(IndexList.Items[i].Song.FileNameWithoutEnding));
+    PosInContentIndex := Pos(UTF8LowerCase(SearchTerm), UTF8LowerCase(ContentString));
+    { The lower case variant may differ in byte length in rare cases, so we only
+      use the position for the excerpt if it is still valid. }
+    if PosInContentIndex > Length(ContentString) then
+      PosInContentIndex := 0;
     if (PosInFileName > 0) Or (PosInContentIndex > 0) then
     begin
       AddedContent := IndexList.Items[i].Song.FileNameWithoutEnding;
-      AddedContent += PathSeparator;
+      AddedContent += RESULTSEPARATOR;
       ContentString := IndexList.Items[i].ContentIndex;
       if PosInContentIndex > 0 then
-        AddedContent += ContentString[PosInContentIndex -
-          (Min(PosInContentIndex, 70)) + 1..PosInContentIndex + Min(
-          Length(ContentString) - PosInContentIndex, 70) - 1]
+      begin
+        { Show up to 70 bytes of context before and after the match, but never
+          cut through a multi byte UTF-8 character. }
+        ExcerptStart := Max(1, PosInContentIndex - 70);
+        while (ExcerptStart > 1) and
+          ((Ord(ContentString[ExcerptStart]) and $C0) = $80) do
+          Dec(ExcerptStart);
+        ExcerptEnd := Min(Length(ContentString),
+          PosInContentIndex + Length(SearchTerm) + 70);
+        while (ExcerptEnd < Length(ContentString)) and
+          ((Ord(ContentString[ExcerptEnd + 1]) and $C0) = $80) do
+          Inc(ExcerptEnd);
+        AddedContent += Copy(ContentString, ExcerptStart,
+          ExcerptEnd - ExcerptStart + 1);
+      end
       else if PosInFileName > 0 then
         AddedContent += StrSongTitle;
       ListBoxResults.AddItem(AddedContent, IndexList[i].RepoFileEntry);
@@ -146,6 +172,8 @@ var
   { The song which has been selected in the search }
   SelectedSongName: String;
 begin
+  if (ListBoxResults.ItemIndex < 0) or
+    (ListBoxResults.Items.Objects[ListBoxResults.ItemIndex] = nil) then Exit;
   SelectedSongName := TRepoFile(ListBoxResults.Items.Objects[ListBoxResults.ItemIndex]).Name;
 
   if frmSongs.ProgramMode = TProgramMode.ModeSelection then
@@ -193,7 +221,8 @@ begin
     Opaque := False;
   end;
   // Now we split the strings into the two parts
-  StringParts := ListBoxResults.Items[Index].Split(PathSeparator);
+  StringParts := ListBoxResults.Items[Index].Split(RESULTSEPARATOR);
+  if Length(StringParts) = 0 then Exit;
   ListBoxResults.Canvas.TextRect(ARect, 2, ARect.Top + 2, StringParts[0]);
   if length(StringParts) > 1 then
   begin

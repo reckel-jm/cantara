@@ -36,7 +36,7 @@ type
     NextSongFile: TStringList;
     SongTeXIsSelection: Boolean;
     constructor Create;
-    destructor Destroy;
+    destructor Destroy; override;
     procedure AddFile(SongFile: TRepoFile);
     procedure SaveTofile(FileName: String);
     procedure LoadFromFile(FileName: String);
@@ -73,12 +73,16 @@ end;
 procedure TSongTeXFile.AddFile(SongFile: TRepoFile);
 var SongFileContent: TStringList;
 begin
-  SetLength(SongFiles, length(SongFiles)+1);
+  if SongFile = nil then Exit;
   SongFileContent := TStringList.Create;
-  SongFileContent.LoadFromFile(SongFile.FilePath);
-  FileContent.Add('\beginfile{' + SongFile.FileName + '}');
-  fileContent.AddStrings(SongFileContent);
-  FileContent.Add('\endfile');
+  try
+    SongFileContent.LoadFromFile(SongFile.FilePath);
+    FileContent.Add('\beginfile{' + SongFile.FileName + '}');
+    fileContent.AddStrings(SongFileContent);
+    FileContent.Add('\endfile');
+  finally
+    SongFileContent.Free;
+  end;
 end;
 
 procedure TSongTeXFile.SaveTofile(FileName: String);

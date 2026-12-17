@@ -33,7 +33,7 @@ type
     procedure btnCopyClick(Sender: TObject);
     procedure btnRenameClick(Sender: TObject);
     procedure btnSaveClick(Sender: TObject);
-    constructor Create(AOwner: TComponent);
+    constructor Create(AOwner: TComponent); override;
     procedure btnCloseClick(Sender: TObject);
     procedure btnConvertCCLIFileToSongFormatClick(Sender: TObject);
     procedure lblSongNameContentDblClick(Sender: TObject);
@@ -43,7 +43,10 @@ type
       var AnAction: TSynCopyPasteAction);
     //  procedure lblSongNameContentDblClick(Sender: TObject);
   private
+    { True while the content is loaded from a file, so it is not marked as changed }
+    FLoading: Boolean;
     procedure markAsChanged(FileHasChanged: Boolean);
+    procedure memoCodeChange(Sender: TObject);
   public
     openFile: TRepoFile;
     openFilePath: String;
@@ -173,6 +176,17 @@ constructor TfrmDisplaySongContent.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
   self.hasChanged := False; // dont run markAsChanged as it may cause exceptions
+  FLoading := False;
+  { OnKeyPress does not fire for every modification (e.g. Delete key, cutting or
+    pasting via the menu), so unsaved changes could get lost without a warning. }
+  memoCode.OnChange := @memoCodeChange;
+end;
+
+procedure TfrmDisplaySongContent.memoCodeChange(Sender: TObject);
+begin
+  if FLoading or (openFile = nil) then Exit;
+  if not hasChanged then
+    self.markAsChanged(True);
 end;
 
 procedure TfrmDisplaySongContent.btnArchivateClick(Sender: TObject);
@@ -200,17 +214,28 @@ var
   song: TSong;
   SongFilePath: String;
 begin
-  song := TSong.Create;
-  song.importSongfile(openFile.FilePath);
   SongFilePath := frmSettings.edtRepoPath.Text + PathDelim + openfile.Name + '.song';
-  song.exportAsSongFile(SongFilePath);
+  { Never overwrite an existing song silently }
+  if FileExists(SongFilePath) then
+  begin
+    ShowMessage(strErrorCCLIToSong);
+    Exit;
+  end;
+  song := TSong.Create;
+  try
+    song.importSongfile(openFile.FilePath);
+    song.exportAsSongFile(SongFilePath);
+  finally
+    song.Free;
+  end;
   // move the old file to the ccli/-subfulder. If it does not exist, create it
   try
     if DirectoryExists(frmSettings.edtRepoPath.Text + PathDelim +
       ArchiveFolderName) = False then
       CreateDir(frmSettings.edtRepoPath.Text + PathDelim + ArchiveFolderName);
+    { Keep the original file name (the CCLI file might be a .txt file) }
     if Not RenameFile(openFile.FilePath, frmSettings.edtRepoPath.Text +
-      PathDelim + ArchiveFolderName + PathDelim + openfile.Name + '.ccli') then
+      PathDelim + ArchiveFolderName + PathDelim + openfile.FileName) then
       // move ccli file to subfolder
       ShowMessage(strErrorCCLIToSong);
     openfile.FileExtension := '.song';
@@ -260,7 +285,12 @@ var
 begin
   self.openFile := repofile;
   self.openFilePath := repoFile.FilePath;
-  memoCode.Lines.LoadFromFile(self.openFilePath, TEncoding.UTF8);
+  FLoading := True;
+  try
+    memoCode.Lines.LoadFromFile(self.openFilePath, TEncoding.UTF8);
+  finally
+    FLoading := False;
+  end;
   lblSongNameContent.Caption := openFile.Name;
   self.hasChanged := False; // dont run markAsChanged as it may cause exceptions
   { if CCLI File than show conversion suggestion instead of editor }
@@ -298,8 +328,11 @@ begin
   changedoldstate := hasChanged;
   // remember whether there are unsaved changes before the renaming
   FileExtension := ExtractFileExt(openFilePath);
-  newFilePath := frmSettings.edtRepoPath.Text + PathDelim + newName + FileExtension;
-  if (FileExists(NewFilePath)) Or (newName = '') Or
+  newName := Trim(newName);
+  { Keep the file in its folder (songs may be located in sub folders) }
+  newFilePath := ExtractFilePath(openFilePath) + newName + FileExtension;
+  if (newName = '') Or (Pos('/', newName) > 0) Or (Pos('\', newName) > 0) Or
+    (FileExists(NewFilePath)) Or
     (RenameFile(OpenFilePath, NewFilePath) = False) then
   begin
     ShowMessage(strFileCanNotBeRenamed);
@@ -310,8 +343,10 @@ begin
   openFile.FileName := newName + FileExtension;
   openFile.FileExtension := FileExtension;
   openFile.FilePath := newFilePath;
+  self.openFilePath := newFilePath;
   frmSongEdit.loadRepoIntoSongListbox;
-  self.loadFile(openfile);
+  { Do not reload the file from disk: this would discard unsaved changes }
+  lblSongNameContent.Caption := newName;
   markAsChanged(changedoldstate);
   Result := True;
 end;
