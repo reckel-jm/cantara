@@ -297,7 +297,11 @@ var
   song: TRepoFile;
   FindAllFilesSearchResult: TStringList;
   Pathlist: Array of String;
+  { Repo files which are still referenced (selection or song editor) }
+  RetainedSongs: TFPList;
+  NewRepoFile: TRepoFile;
 begin
+  RetainedSongs := TFPList.Create;
   { Delete everything in repo if there is something.
     Here we need to be careful and check that the song has not been selected already.
     If the song is selected already, we won't free the TRepoFile-Object to avoid nil pointer exceptions.
@@ -315,7 +319,8 @@ begin
     if (not SongInList) and Assigned(frmSongEdit) and
       frmSongEdit.RepoFileIsInUse(song) then
       SongInList := True;
-    if not SongInList then song.Free;
+    if not SongInList then song.Free
+    else RetainedSongs.Add(song);
   end;
 
   SetLength(repo, 0);
@@ -336,8 +341,23 @@ begin
       songName := ExtractFileNameOnly(SongPath);
       setlength(repo, length(repo) + 1);
 
+      { Reuse the object of a song which is still referenced by the selection or
+        the song editor. Otherwise the selection would point to objects which are
+        no longer part of the repo (e.g. "Open in editor" could not find the song
+        anymore after the editor has been closed once). }
+      NewRepoFile := nil;
+      for i := 0 to RetainedSongs.Count - 1 do
+        if TRepoFile(RetainedSongs[i]).FilePath = SongPath then
+        begin
+          NewRepoFile := TRepoFile(RetainedSongs[i]);
+          RetainedSongs.Delete(i);
+          Break;
+        end;
+      if NewRepoFile = nil then
+        NewRepoFile := TRepoFile.Create;
+
       { Fill the record array with the data }
-      repo[(length(repo) - 1)] := TRepoFile.Create;
+      repo[(length(repo) - 1)] := NewRepoFile;
       repo[(length(repo) - 1)].Name := songName;
       repo[(length(repo) - 1)].FileName := ExtractFileName(SongPath);
       repo[(length(repo) - 1)].FilePath := SongPath;
@@ -348,6 +368,8 @@ begin
   end;
 
   FindAllFilesSearchResult.Free;
+  { Only the list is freed: the remaining objects are still referenced }
+  RetainedSongs.Free;
 end;
 
 procedure TfrmSongs.itemAboutClick(Sender: TObject);
@@ -669,7 +691,10 @@ begin
     frmSongEdit.loadRepo(repo);
     for i := 0 to frmSongEdit.lsSongs.Count - 1 do
     begin
-      if TRepoFile(frmSongEdit.lsSongs.Items.Objects[i]) = repoFile then
+      { Compare the file paths as well: the selection may hold an object which is
+        not identical with the one in the repo }
+      if (TRepoFile(frmSongEdit.lsSongs.Items.Objects[i]) = repoFile) or
+        (TRepoFile(frmSongEdit.lsSongs.Items.Objects[i]).FilePath = repoFile.FilePath) then
       begin
         frmSongEdit.lsSongs.ItemIndex := i;
         Break;
