@@ -208,7 +208,9 @@ msgid "Hint"
 msgstr "İpucu"
 
 #: songselection.strpptxgenjs
-msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs[](https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
+#, fuzzy
+#| msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs[](https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
+msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs (https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
 msgstr "Cantara, pptx dosyasını oluşturmak için yerel varsayılan web tarayıcınızın JavaScript motorunu ve açık kaynaklı PptxGenJS kütüphanesini[](https://gitbrent.github.io/PptxGenJS/) kullanıyor. Bu nedenle “Tamam”a bastıktan sonra tarayıcınız açılacak ve oluşturma başarılı olduğunda pptx dosyasını kaydetmek için bir yer soracak. Bu süreçte internet bağlantısına ihtiyaç duyulmaz ve tarayıcınız dışında kimseyle veri paylaşılmaz. Devam etmek isterseniz “Tamam”a basın; bu mesaj bir daha görünmeyecek. Devam etmek istemiyorsanız “İptal”e basın."
 
 #: songselection.strsongisempty
@@ -564,17 +566,9 @@ msgctxt "tfrmsettings.caption"
 msgid "Settings"
 msgstr "Ayarlar"
 
-#: tfrmsettings.cbblackscreenonempty.caption
-msgid "Show black screen when slide is empty"
-msgstr "Slayt boşken siyah ekran göster"
-
 #: tfrmsettings.cbemptyframe.caption
 msgid "Empty slide between songs"
 msgstr "Şarkılar arasında boş slayt"
-
-#: tfrmsettings.cbfadetransition.caption
-msgid "Fade transition between slides"
-msgstr "Slaytlar arasında soluklaşma geçişi"
 
 #: tfrmsettings.cbmetadatafirstslide.caption
 msgid "at first slide"
@@ -615,10 +609,6 @@ msgstr "Şarkı Deposu Yolu:"
 #: tfrmsettings.lblalignment.caption
 msgid "Alignment: "
 msgstr "Hizalama: "
-
-#: tfrmsettings.lblfadems.caption
-msgid "ms"
-msgstr "ms"
 
 #: tfrmsettings.lblimagebrightness.caption
 msgid "Change Image Transparency:"
@@ -791,10 +781,6 @@ msgstr "Ara…"
 msgid "Information about the Program"
 msgstr "Program Hakkında Bilgi"
 
-#: tfrmsongs.itemeditsongstyle.caption
-msgid "Edit song style..."
-msgstr "Şarkı stilini düzenle…"
-
 #: tfrmsongs.itemend.caption
 msgctxt "tfrmsongs.itemend.caption"
 msgid "Close"
@@ -896,78 +882,6 @@ msgstr "ŞarkıTeX Durum Paneli"
 msgid "Save Song List"
 msgstr "Şarkı Listesini Kaydet"
 
-#: tfrmsongstyle.btnbrowsebgimage.caption
-msgid "Browse..."
-msgstr "Gözat…"
-
-#: tfrmsongstyle.btncancel.caption
-msgid "Cancel"
-msgstr "İptal"
-
-#: tfrmsongstyle.btnfont.caption
-msgid "Select font..."
-msgstr "Yazı tipi seç…"
-
-#: tfrmsongstyle.btnok.caption
-msgid "OK"
-msgstr "Tamam"
-
-#: tfrmsongstyle.btnreset.caption
-msgid "Reset to global default"
-msgstr "Genel varsayılana sıfırla"
-
-#: tfrmsongstyle.caption
-msgid "Song Style Override"
-msgstr "Şarkı Stili Geçersiz Kılma"
-
-#: tfrmsongstyle.cbshowbgimage.caption
-msgid "Show background image"
-msgstr "Arka plan resmini göster"
-
-#: tfrmsongstyle.cbusecustomstyle.caption
-msgid "Use custom style for this song"
-msgstr "Bu şarkı için özel stil kullan"
-
-#: tfrmsongstyle.gbalign.caption
-msgid "Horizontal Alignment"
-msgstr "Yatay Hizalama"
-
-#: tfrmsongstyle.gbbackground.caption
-msgid "Background"
-msgstr "Arka Plan"
-
-#: tfrmsongstyle.gbfont.caption
-msgid "Font && Text Colour"
-msgstr "Yazı Tipi ve Metin Rengi"
-
-#: tfrmsongstyle.gbpreview.caption
-msgid "Preview"
-msgstr "Önizleme"
-
-#: tfrmsongstyle.lblalignlabel.caption
-msgid "Alignment:"
-msgstr "Hizalama:"
-
-#: tfrmsongstyle.lblbgcolorlabel.caption
-msgid "Background colour:"
-msgstr "Arka plan rengi:"
-
-#: tfrmsongstyle.lblbgimagelabel.caption
-msgid "Path:"
-msgstr "Yol:"
-
-#: tfrmsongstyle.lblfontpreview.caption
-msgid "Arial, 24 pt"
-msgstr "Arial, 24 pt"
-
-#: tfrmsongstyle.lbltextcolorlabel.caption
-msgid "Text colour:"
-msgstr "Metin rengi:"
-
-#: tfrmsongstyle.lbltransparency.caption
-msgid "Transparency (%):"
-msgstr "Saydamlık (%):"
-
 #: tfrmwelcome.btnaddexamplesong.caption
 msgid "Add \"Amazing Grace\" as an example"
 msgstr "“Amazing Grace”i örnek olarak ekle"
@@ -1065,3 +979,4 @@ msgstr "Seçilen klasör başarıyla şarkı deposu olarak kullanılabilir."
 #: welcome.strnosongrepoyet
 msgid "Please select a song repository path before you leave the assistent. Cantara can not work without it."
 msgstr "Yardımcıyı kapatmadan önce lütfen şarkı deposu yolunu seçin. Onsuz Cantara çalışamaz."
+

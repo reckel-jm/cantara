@@ -208,7 +208,9 @@ msgid "Hint"
 msgstr "Petunjuk"
 
 #: songselection.strpptxgenjs
-msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs[](https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
+#, fuzzy
+#| msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs[](https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
+msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs (https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
 msgstr "Cantara menggunakan mesin JavaScript dari browser web default lokal Anda dan pustaka JavaScript open source PptxGenJs[](https://gitbrent.github.io/PptxGenJS/) untuk menghasilkan file pptx. Oleh karena itu, setelah menekan OK, browser web Anda akan terbuka dan meminta tempat untuk menyimpan file pptx setelah pembuatan selesai dengan sukses. Selama proses ini, tidak diperlukan koneksi internet dan tidak ada data yang dibagikan kepada pihak lain selain browser Anda. Jika ingin melanjutkan, tekan OK (pesan ini tidak akan muncul lagi di lain waktu). Jika tidak ingin melanjutkan, tekan Batal."
 
 #: songselection.strsongisempty
@@ -564,17 +566,9 @@ msgctxt "tfrmsettings.caption"
 msgid "Settings"
 msgstr "Pengaturan"
 
-#: tfrmsettings.cbblackscreenonempty.caption
-msgid "Show black screen when slide is empty"
-msgstr "Tampilkan layar hitam saat slide kosong"
-
 #: tfrmsettings.cbemptyframe.caption
 msgid "Empty slide between songs"
 msgstr "Slide kosong di antara lagu"
-
-#: tfrmsettings.cbfadetransition.caption
-msgid "Fade transition between slides"
-msgstr "Transisi pudar antar slide"
 
 #: tfrmsettings.cbmetadatafirstslide.caption
 msgid "at first slide"
@@ -615,10 +609,6 @@ msgstr "Lokasi Repositori Lagu:"
 #: tfrmsettings.lblalignment.caption
 msgid "Alignment: "
 msgstr "Perataan: "
-
-#: tfrmsettings.lblfadems.caption
-msgid "ms"
-msgstr "ms"
 
 #: tfrmsettings.lblimagebrightness.caption
 msgid "Change Image Transparency:"
@@ -791,10 +781,6 @@ msgstr "Cari…"
 msgid "Information about the Program"
 msgstr "Informasi tentang Program"
 
-#: tfrmsongs.itemeditsongstyle.caption
-msgid "Edit song style..."
-msgstr "Edit gaya lagu…"
-
 #: tfrmsongs.itemend.caption
 msgctxt "tfrmsongs.itemend.caption"
 msgid "Close"
@@ -896,78 +882,6 @@ msgstr "Panel Status SongTeX"
 msgid "Save Song List"
 msgstr "Simpan Daftar Lagu"
 
-#: tfrmsongstyle.btnbrowsebgimage.caption
-msgid "Browse..."
-msgstr "Telusuri…"
-
-#: tfrmsongstyle.btncancel.caption
-msgid "Cancel"
-msgstr "Batal"
-
-#: tfrmsongstyle.btnfont.caption
-msgid "Select font..."
-msgstr "Pilih font…"
-
-#: tfrmsongstyle.btnok.caption
-msgid "OK"
-msgstr "OK"
-
-#: tfrmsongstyle.btnreset.caption
-msgid "Reset to global default"
-msgstr "Kembalikan ke default global"
-
-#: tfrmsongstyle.caption
-msgid "Song Style Override"
-msgstr "Ganti Gaya Lagu"
-
-#: tfrmsongstyle.cbshowbgimage.caption
-msgid "Show background image"
-msgstr "Tampilkan gambar latar belakang"
-
-#: tfrmsongstyle.cbusecustomstyle.caption
-msgid "Use custom style for this song"
-msgstr "Gunakan gaya khusus untuk lagu ini"
-
-#: tfrmsongstyle.gbalign.caption
-msgid "Horizontal Alignment"
-msgstr "Perataan Horizontal"
-
-#: tfrmsongstyle.gbbackground.caption
-msgid "Background"
-msgstr "Latar Belakang"
-
-#: tfrmsongstyle.gbfont.caption
-msgid "Font && Text Colour"
-msgstr "Font & Warna Teks"
-
-#: tfrmsongstyle.gbpreview.caption
-msgid "Preview"
-msgstr "Pratinjau"
-
-#: tfrmsongstyle.lblalignlabel.caption
-msgid "Alignment:"
-msgstr "Perataan:"
-
-#: tfrmsongstyle.lblbgcolorlabel.caption
-msgid "Background colour:"
-msgstr "Warna latar belakang:"
-
-#: tfrmsongstyle.lblbgimagelabel.caption
-msgid "Path:"
-msgstr "Jalur:"
-
-#: tfrmsongstyle.lblfontpreview.caption
-msgid "Arial, 24 pt"
-msgstr "Arial, 24 pt"
-
-#: tfrmsongstyle.lbltextcolorlabel.caption
-msgid "Text colour:"
-msgstr "Warna teks:"
-
-#: tfrmsongstyle.lbltransparency.caption
-msgid "Transparency (%):"
-msgstr "Transparansi (%):"
-
 #: tfrmwelcome.btnaddexamplesong.caption
 msgid "Add \"Amazing Grace\" as an example"
 msgstr "Tambahkan \"Amazing Grace\" sebagai contoh"
@@ -1065,3 +979,4 @@ msgstr "Direktori yang dipilih dapat digunakan dengan sukses sebagai repositori 
 #: welcome.strnosongrepoyet
 msgid "Please select a song repository path before you leave the assistent. Cantara can not work without it."
 msgstr "Silakan pilih jalur repositori lagu sebelum meninggalkan asisten. Cantara tidak dapat bekerja tanpanya."
+
