@@ -112,12 +112,8 @@ begin
   else if BlackScreenActive then
   begin
     // Any navigation key also exits black screen
-    if (key In GoRightKeys) or (key In GoLeftKeys) then
-    begin
-      BlackScreenActive := False;
-      if key In GoRightKeys then GoNext
-      else GoPrevious;
-    end
+    if key In GoRightKeys then GoNext
+    else if key In GoLeftKeys then GoPrevious
     else if key In ToggleFullscreenKeys then SwitchFullscreen()
     else if key In EscapeKeys then self.Hide;
   end
@@ -128,22 +124,38 @@ begin
   else if key In EscapeKeys then self.Hide;
 end;
 
+{ Navigating (keys, console buttons, click on the presentation) always ends the
+  black screen. Redraws (resize, full screen) keep it, see showItem. }
 procedure TfrmPresent.GoNext;
+var
+  WasBlack: Boolean;
 begin
+  if not Assigned(SlideList) then Exit;
+  WasBlack := BlackScreenActive;
+  BlackScreenActive := False;
   if (cur < self.SlideList.Count - 1) then
   begin
     Inc(cur);
     ShowItem(cur);
-  end;
+  end
+  else if WasBlack then
+    ShowItem(cur); // at the end: restore the current slide
 end;
 
 procedure TfrmPresent.GoPrevious;
+var
+  WasBlack: Boolean;
 begin
+  if not Assigned(SlideList) then Exit;
+  WasBlack := BlackScreenActive;
+  BlackScreenActive := False;
   if (cur > 0) then
   begin
     Dec(cur);
     ShowItem(cur);
-  end;
+  end
+  else if WasBlack then
+    ShowItem(cur); // at the beginning: restore the current slide
 end;
 
 procedure TfrmPresent.ToggleBlack;
@@ -241,6 +253,7 @@ begin
   BeforeWindowState := Self.WindowState;
 
   ActiveMonitor := Screen.MonitorFromWindow(Self.Handle);
+  ActiveMonitorIndex := 0;
 
   for i := 0 to Screen.MonitorCount -1 do
   begin
@@ -290,6 +303,19 @@ procedure TfrmPresent.showItem(index: Integer);
 var
   CanFade: Boolean;
 begin
+  { The slide list may be empty (or not available) e.g. when the form gets
+    resized or shown before a presentation has been loaded. }
+  if (not Assigned(SlideList)) or (index < 0) or (index >= SlideList.Count) then
+    Exit;
+  { While the black screen is active (e.g. after a resize or toggling the full
+    screen mode), we must not show the slide again. We only remember the position. }
+  if BlackScreenActive then
+  begin
+    cur := index;
+    BlackScreenActive := False;
+    ToggleBlack;
+    Exit;
+  end;
   // If a fade is already running, snap to its target and use that as the new baseline
   if FadeTimer.Enabled then
   begin
@@ -487,6 +513,8 @@ end;
 
 function TfrmPresent.getCurrentSong: lyrics.TSong;
 begin
+  if (not Assigned(SlideList)) or (cur < 0) or (cur >= SlideList.Count) then
+    Exit(nil);
   Result := SlideList.Items[cur].Song;
 end;
 

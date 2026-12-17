@@ -159,12 +159,10 @@ end;
 
 procedure TSong.getSongNameWithoutEnding;
 begin
-  if ExtractFileExt(self.CompleteFilePath) <> '' then
-    self.FileNameWithoutEnding :=
-      ExtractFilename(copy(self.CompleteFilePath, 1, pos(
-      ExtractFileExt(self.CompleteFilePath), self.CompleteFilePath) - 1))
-  else
-    self.FileNameWithoutEnding := ExtractFilename(self.CompleteFilePath);
+  { ChangeFileExt only strips the extension of the file name itself, so dots in
+    directory names (e.g. "/home/user/songs.song/Song.song") do not matter. }
+  self.FileNameWithoutEnding :=
+    ChangeFileExt(ExtractFileName(self.CompleteFilePath), '');
 end;
 
 procedure TSong.importCCLISongFile;
@@ -191,6 +189,9 @@ var
   CCLIFileIsEnglish: Boolean;
 begin
   CCLIFileIsEnglish := False;
+
+  { An empty file can not be converted }
+  if self.inputFile.Count = 0 then Exit;
 
   self.MetaDict.Add('title', inputFile.Strings[0]);
   RefrainState := False;
@@ -247,7 +248,8 @@ begin
       CCLIFileIsEnglish := False;
       if i < self.inputFile.Count - 1 then
       begin
-        self.MetaDict.Add('ccli-songnumber', self.inputFile.Strings[i].Split(' ')[1]);
+        if Length(self.inputFile.Strings[i].Split(' ')) > 1 then
+          self.MetaDict.Add('ccli-songnumber', self.inputFile.Strings[i].Split(' ')[1]);
         self.MetaDict.Add('author', self.inputFile.Strings[i + 1]);
       end;
     end
@@ -256,7 +258,7 @@ begin
     begin
       if CCLIFileIsEnglish then
         self.MetaDict.Add('ccli-licensenumber', StringReplace(self.inputFile.Strings[i], 'CCLI License #', '', [rfReplaceAll]))
-      else
+      else if Length(self.inputFile.Strings[i].Split(' ')) > 1 then
         self.MetaDict.Add('ccli-licensenumber', self.inputFile.Strings[i].Split(' ')[1]);
     end;
 
@@ -267,7 +269,7 @@ begin
     IncludeRepetitionalParts;
 
   { Remove the last lines, if they are blank }
-  while self.Output.Strings[self.Output.Count - 1] = '' do
+  while (self.Output.Count > 0) And (self.Output.Strings[self.Output.Count - 1] = '') do
   begin
     self.Output.Delete(self.Output.Count - 1);
   end;
@@ -278,7 +280,9 @@ var
   i, length: Integer;
 begin
   i := index + 1;
-  while (self.inputFile.Strings[i] <> '') And (i <= self.inputFile.Count - 1) do
+  { Check the bounds first: a song part may be the last block of the file without
+    a trailing empty line. }
+  while (i <= self.inputFile.Count - 1) And (self.inputFile.Strings[i] <> '') do
   begin
     self.output.Add(self.inputFile[i]); // Copy the Line
     Inc(i);
@@ -299,6 +303,7 @@ var
 begin
   { Find the latest Chorus, print it as well }
   foundChorus := False;
+  key := -1;
   for i := 0 to self.PositionDict.Count - 1 do
   begin
     if (LowerCase(self.PositionDict.Keys[i]) = LowerCase('PreChorus')) Or
@@ -322,6 +327,7 @@ var
   foundChorus: Boolean;
 begin
   foundChorus := False;
+  key := -1;
   for i := 0 to self.PositionDict.Count - 1 do
   begin
     if pos('Chorus', self.PositionDict.Keys[i]) > 0 then
@@ -487,12 +493,12 @@ var
   outputcontent: TStringList;
   i: Integer;
 begin
+  outputcontent := TStringList.Create;
   try
-    outputcontent := TStringList.Create;
     outputcontent.Text := self.ExportAsSongFile;
     outputcontent.SaveToFile(outputfilename, TEncoding.UTF8);
   finally
-    outputcontent.Destroy;
+    outputcontent.Free;
   end;
 end;
 
@@ -513,13 +519,15 @@ end;
 function TSong.IsCCLIFile: Boolean;
 var
   i: Integer;
+  FileExtension: String;
 begin
+  FileExtension := LowerCase(ExtractFileExt(self.CompleteFilePath));
   // In the first two cases, the result is obvious because of the file ending
-  if ExtractFileExt(self.CompleteFilePath) = '.song' then exit(False);
-  if ExtractFileExt(self.CompleteFilePath) = '.ccli' then exit(True);
+  if FileExtension = '.song' then exit(False);
+  if FileExtension = '.ccli' then exit(True);
 
   // If we have a txt-file, we have to determine the song file format by its content
-  if ExtractFileExt(self.CompleteFilePath) = '.txt' then
+  if FileExtension = '.txt' then
   begin
     for i := 0 to inputFile.Count - 1 do
       if (pos(CCLIWEBPAGE, inputfile.Strings[i]) > 0) Or
@@ -554,7 +562,7 @@ begin
     if self.output.Strings[i] <> TheSong.output.Strings[i] then Exit(False);
   if self.MetaDict.Count <> TheSong.MetaDict.Count then Exit(False);
   for i := 0 to self.MetaDict.Count - 1 do
-    if ((self.MetaDict.Keys[i] <> TheSong.MetaDict.Keys[i]) And
+    if ((self.MetaDict.Keys[i] <> TheSong.MetaDict.Keys[i]) Or
       (self.MetaDict.Data[i] <> TheSong.MetaDict.Data[i])) then exit(False);
   // If the function arrives here, the two songs should be the same.
   Result := True;
@@ -564,6 +572,10 @@ procedure TSong.Reset;
 begin
   if (self.inputFile.Text = '') Or (self.output.Text = '') then exit;
   self.output.Clear;
+  { The import adds the meta data and the CCLI part positions again, so we have
+    to clear them first to avoid duplicated entries. }
+  self.MetaDict.Clear;
+  self.PositionDict.Clear;
   self.FileNameWithoutEnding := '';
   self.importSongFile;
 end;

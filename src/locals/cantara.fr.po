@@ -208,7 +208,9 @@ msgid "Hint"
 msgstr "Astuce"
 
 #: songselection.strpptxgenjs
-msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs[](https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
+#, fuzzy
+#| msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs[](https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
+msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs (https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
 msgstr "Cantara utilise le moteur JavaScript de votre navigateur web par défaut et la bibliothèque open source PptxGenJS[](https://gitbrent.github.io/PptxGenJS/) pour générer le fichier pptx. Après avoir cliqué sur OK, votre navigateur s’ouvrira et vous demandera où sauvegarder le fichier pptx une fois la génération terminée avec succès. Ce processus ne nécessite aucune connexion Internet et aucune donnée n’est partagée avec quiconque en dehors de votre navigateur. Si vous souhaitez continuer, cliquez sur OK (ce message n’apparaîtra plus par la suite). Si vous ne souhaitez pas continuer, cliquez sur Annuler."
 
 #: songselection.strsongisempty
@@ -564,17 +566,9 @@ msgctxt "tfrmsettings.caption"
 msgid "Settings"
 msgstr "Paramètres"
 
-#: tfrmsettings.cbblackscreenonempty.caption
-msgid "Show black screen when slide is empty"
-msgstr "Afficher un écran noir quand la diapositive est vide"
-
 #: tfrmsettings.cbemptyframe.caption
 msgid "Empty slide between songs"
 msgstr "Diapositive vide entre les chansons"
-
-#: tfrmsettings.cbfadetransition.caption
-msgid "Fade transition between slides"
-msgstr "Transition en fondu entre les diapositives"
 
 #: tfrmsettings.cbmetadatafirstslide.caption
 msgid "at first slide"
@@ -615,10 +609,6 @@ msgstr "Chemin du répertoire des chansons :"
 #: tfrmsettings.lblalignment.caption
 msgid "Alignment: "
 msgstr "Alignement : "
-
-#: tfrmsettings.lblfadems.caption
-msgid "ms"
-msgstr "ms"
 
 #: tfrmsettings.lblimagebrightness.caption
 msgid "Change Image Transparency:"
@@ -791,10 +781,6 @@ msgstr "Rechercher…"
 msgid "Information about the Program"
 msgstr "Informations sur le programme"
 
-#: tfrmsongs.itemeditsongstyle.caption
-msgid "Edit song style..."
-msgstr "Modifier le style de la chanson…"
-
 #: tfrmsongs.itemend.caption
 msgctxt "tfrmsongs.itemend.caption"
 msgid "Close"
@@ -896,78 +882,6 @@ msgstr "Panneau d’état SongTeX"
 msgid "Save Song List"
 msgstr "Enregistrer la liste des chansons"
 
-#: tfrmsongstyle.btnbrowsebgimage.caption
-msgid "Browse..."
-msgstr "Parcourir…"
-
-#: tfrmsongstyle.btncancel.caption
-msgid "Cancel"
-msgstr "Annuler"
-
-#: tfrmsongstyle.btnfont.caption
-msgid "Select font..."
-msgstr "Sélectionner la police…"
-
-#: tfrmsongstyle.btnok.caption
-msgid "OK"
-msgstr "OK"
-
-#: tfrmsongstyle.btnreset.caption
-msgid "Reset to global default"
-msgstr "Réinitialiser aux valeurs globales par défaut"
-
-#: tfrmsongstyle.caption
-msgid "Song Style Override"
-msgstr "Remplacement du style de la chanson"
-
-#: tfrmsongstyle.cbshowbgimage.caption
-msgid "Show background image"
-msgstr "Afficher l’image de fond"
-
-#: tfrmsongstyle.cbusecustomstyle.caption
-msgid "Use custom style for this song"
-msgstr "Utiliser un style personnalisé pour cette chanson"
-
-#: tfrmsongstyle.gbalign.caption
-msgid "Horizontal Alignment"
-msgstr "Alignement horizontal"
-
-#: tfrmsongstyle.gbbackground.caption
-msgid "Background"
-msgstr "Arrière-plan"
-
-#: tfrmsongstyle.gbfont.caption
-msgid "Font && Text Colour"
-msgstr "Police et couleur du texte"
-
-#: tfrmsongstyle.gbpreview.caption
-msgid "Preview"
-msgstr "Aperçu"
-
-#: tfrmsongstyle.lblalignlabel.caption
-msgid "Alignment:"
-msgstr "Alignement :"
-
-#: tfrmsongstyle.lblbgcolorlabel.caption
-msgid "Background colour:"
-msgstr "Couleur d’arrière-plan :"
-
-#: tfrmsongstyle.lblbgimagelabel.caption
-msgid "Path:"
-msgstr "Chemin :"
-
-#: tfrmsongstyle.lblfontpreview.caption
-msgid "Arial, 24 pt"
-msgstr "Arial, 24 pt"
-
-#: tfrmsongstyle.lbltextcolorlabel.caption
-msgid "Text colour:"
-msgstr "Couleur du texte :"
-
-#: tfrmsongstyle.lbltransparency.caption
-msgid "Transparency (%):"
-msgstr "Transparence (%) :"
-
 #: tfrmwelcome.btnaddexamplesong.caption
 msgid "Add \"Amazing Grace\" as an example"
 msgstr "Ajouter « Amazing Grace » comme exemple"
@@ -1065,3 +979,4 @@ msgstr "Le dossier sélectionné peut être utilisé avec succès comme réperto
 #: welcome.strnosongrepoyet
 msgid "Please select a song repository path before you leave the assistent. Cantara can not work without it."
 msgstr "Veuillez sélectionner un chemin de répertoire de chansons avant de quitter l’assistant. Cantara ne peut pas fonctionner sans cela."
+

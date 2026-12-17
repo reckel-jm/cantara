@@ -2,8 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-02-21 09:00+0100"
-"Last-Translator: Jan Martin Reckel <jm.reckel@t-online.de>\n"
+"PO-Revision-Date: 2026-02-21 09:00+0100Last-Translator: Jan Martin Reckel <jm.reckel@t-online.de>\n"
 "Language-Team: \n"
 "Language: zh_TW\n"
 "MIME-Version: 1.0\n"
@@ -208,7 +207,9 @@ msgid "Hint"
 msgstr "提示"
 
 #: songselection.strpptxgenjs
-msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs[](https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
+#, fuzzy
+#| msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs[](https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
+msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs (https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
 msgstr "Cantara 使用您本機預設網頁瀏覽器的 JavaScript 引擎及開源 JavaScript 程式庫 PptxGenJS[](https://gitbrent.github.io/PptxGenJS/) 來產生 pptx 檔案。因此，按下「確定」後，您的瀏覽器將開啟並在產生完成時詢問儲存位置。此過程無需網路連線，且除了您的瀏覽器外不會與任何人分享資料。若要繼續，請按「確定」，下次不會再顯示此訊息。若不想繼續，請按「取消」。"
 
 #: songselection.strsongisempty
@@ -564,17 +565,9 @@ msgctxt "tfrmsettings.caption"
 msgid "Settings"
 msgstr "設定"
 
-#: tfrmsettings.cbblackscreenonempty.caption
-msgid "Show black screen when slide is empty"
-msgstr "投影片空白時顯示黑屏"
-
 #: tfrmsettings.cbemptyframe.caption
 msgid "Empty slide between songs"
 msgstr "歌曲間插入空白投影片"
-
-#: tfrmsettings.cbfadetransition.caption
-msgid "Fade transition between slides"
-msgstr "投影片間淡入淡出轉場"
 
 #: tfrmsettings.cbmetadatafirstslide.caption
 msgid "at first slide"
@@ -615,10 +608,6 @@ msgstr "歌曲庫路徑："
 #: tfrmsettings.lblalignment.caption
 msgid "Alignment: "
 msgstr "對齊："
-
-#: tfrmsettings.lblfadems.caption
-msgid "ms"
-msgstr "毫秒"
 
 #: tfrmsettings.lblimagebrightness.caption
 msgid "Change Image Transparency:"
@@ -791,10 +780,6 @@ msgstr "搜尋..."
 msgid "Information about the Program"
 msgstr "關於程式"
 
-#: tfrmsongs.itemeditsongstyle.caption
-msgid "Edit song style..."
-msgstr "編輯歌曲樣式..."
-
 #: tfrmsongs.itemend.caption
 msgctxt "tfrmsongs.itemend.caption"
 msgid "Close"
@@ -896,78 +881,6 @@ msgstr "PanelSongTeXStatus"
 msgid "Save Song List"
 msgstr "儲存歌曲清單"
 
-#: tfrmsongstyle.btnbrowsebgimage.caption
-msgid "Browse..."
-msgstr "瀏覽..."
-
-#: tfrmsongstyle.btncancel.caption
-msgid "Cancel"
-msgstr "取消"
-
-#: tfrmsongstyle.btnfont.caption
-msgid "Select font..."
-msgstr "選擇字體..."
-
-#: tfrmsongstyle.btnok.caption
-msgid "OK"
-msgstr "確定"
-
-#: tfrmsongstyle.btnreset.caption
-msgid "Reset to global default"
-msgstr "重設為全域預設"
-
-#: tfrmsongstyle.caption
-msgid "Song Style Override"
-msgstr "覆寫歌曲樣式"
-
-#: tfrmsongstyle.cbshowbgimage.caption
-msgid "Show background image"
-msgstr "顯示背景圖片"
-
-#: tfrmsongstyle.cbusecustomstyle.caption
-msgid "Use custom style for this song"
-msgstr "對此歌曲使用自訂樣式"
-
-#: tfrmsongstyle.gbalign.caption
-msgid "Horizontal Alignment"
-msgstr "水平對齊"
-
-#: tfrmsongstyle.gbbackground.caption
-msgid "Background"
-msgstr "背景"
-
-#: tfrmsongstyle.gbfont.caption
-msgid "Font && Text Colour"
-msgstr "字體與文字顏色"
-
-#: tfrmsongstyle.gbpreview.caption
-msgid "Preview"
-msgstr "預覽"
-
-#: tfrmsongstyle.lblalignlabel.caption
-msgid "Alignment:"
-msgstr "對齊："
-
-#: tfrmsongstyle.lblbgcolorlabel.caption
-msgid "Background colour:"
-msgstr "背景顏色："
-
-#: tfrmsongstyle.lblbgimagelabel.caption
-msgid "Path:"
-msgstr "路徑："
-
-#: tfrmsongstyle.lblfontpreview.caption
-msgid "Arial, 24 pt"
-msgstr "Arial, 24 pt"
-
-#: tfrmsongstyle.lbltextcolorlabel.caption
-msgid "Text colour:"
-msgstr "文字顏色："
-
-#: tfrmsongstyle.lbltransparency.caption
-msgid "Transparency (%):"
-msgstr "透明度 (%)："
-
 #: tfrmwelcome.btnaddexamplesong.caption
 msgid "Add \"Amazing Grace\" as an example"
 msgstr "加入「奇異恩典」作為範例"
@@ -1065,3 +978,4 @@ msgstr "所選目錄可成功用作歌曲庫。"
 #: welcome.strnosongrepoyet
 msgid "Please select a song repository path before you leave the assistent. Cantara can not work without it."
 msgstr "離開助手前請選擇歌曲庫路徑。Cantara 沒有它無法運作。"
+
