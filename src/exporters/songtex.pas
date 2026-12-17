@@ -73,7 +73,9 @@ end;
 procedure TSongTeXFile.AddFile(SongFile: TRepoFile);
 var SongFileContent: TStringList;
 begin
-  if SongFile = nil then Exit;
+  { The song may have been archived or deleted in the meantime: skip it so the
+    remaining songs can still be exported. }
+  if (SongFile = nil) or (not FileExists(SongFile.FilePath)) then Exit;
   SongFileContent := TStringList.Create;
   try
     SongFileContent.LoadFromFile(SongFile.FilePath);

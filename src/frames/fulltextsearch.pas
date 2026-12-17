@@ -72,6 +72,29 @@ begin
   inherited;
 end;
 
+{ Translates a byte position of UTF8LowerCase(Original) into the byte position of
+  the same character in Original. Lower casing keeps the number of characters
+  (code points) in practically all cases, but not necessarily the byte length.
+  The result is always a valid position (>= 1) inside Original. }
+function LowerCasePosToOriginalPos(const Original: String;
+  LowerCasePos: Integer): Integer;
+var
+  LowerCaseText: String;
+  CodePointIndex, BytePos, CharLen: Integer;
+begin
+  LowerCaseText := UTF8LowerCase(Original);
+  CodePointIndex := UTF8Length(Copy(LowerCaseText, 1, LowerCasePos - 1));
+  BytePos := 1;
+  while (CodePointIndex > 0) and (BytePos <= Length(Original)) do
+  begin
+    CharLen := UTF8CodepointSize(@Original[BytePos]);
+    if CharLen < 1 then CharLen := 1;
+    Inc(BytePos, CharLen);
+    Dec(CodePointIndex);
+  end;
+  Result := Max(1, Min(BytePos, Length(Original)));
+end;
+
 procedure TFrmFulltextsearch.CreateIndex;
 var
   TempSong: TSong;
@@ -134,10 +157,11 @@ begin
     PosInFileName := Pos(UTF8LowerCase(SearchTerm),
       UTF8LowerCase(IndexList.Items[i].Song.FileNameWithoutEnding));
     PosInContentIndex := Pos(UTF8LowerCase(SearchTerm), UTF8LowerCase(ContentString));
-    { The lower case variant may differ in byte length in rare cases, so we only
-      use the position for the excerpt if it is still valid. }
-    if PosInContentIndex > Length(ContentString) then
-      PosInContentIndex := 0;
+    { The position belongs to the lower case variant, whose byte length may differ
+      from the original. Translate it back to a byte position in the original. }
+    if PosInContentIndex > 0 then
+      PosInContentIndex := LowerCasePosToOriginalPos(ContentString,
+        PosInContentIndex);
     if (PosInFileName > 0) Or (PosInContentIndex > 0) then
     begin
       AddedContent := IndexList.Items[i].Song.FileNameWithoutEnding;

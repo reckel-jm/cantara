@@ -215,8 +215,9 @@ var
   SongFilePath: String;
 begin
   SongFilePath := frmSettings.edtRepoPath.Text + PathDelim + openfile.Name + '.song';
-  { Never overwrite an existing song silently }
-  if FileExists(SongFilePath) then
+  { Never overwrite an existing song or an already archived file silently }
+  if FileExists(SongFilePath) or FileExists(frmSettings.edtRepoPath.Text +
+    PathDelim + ArchiveFolderName + PathDelim + openfile.FileName) then
   begin
     ShowMessage(strErrorCCLIToSong);
     Exit;

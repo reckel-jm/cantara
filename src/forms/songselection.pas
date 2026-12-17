@@ -370,6 +370,11 @@ begin
   FindAllFilesSearchResult.Free;
   { Only the list is freed: the remaining objects are still referenced }
   RetainedSongs.Free;
+
+  { The song editor keeps its own copy of the repo array and object pointers in
+    its song list. They have to be refreshed, else they point to freed objects. }
+  if Assigned(frmSongEdit) then
+    frmSongEdit.loadRepo(repo);
 end;
 
 procedure TfrmSongs.itemAboutClick(Sender: TObject);
@@ -1140,9 +1145,15 @@ begin
   SongList := LoadedSongList;
   SongList.Clear;
 
-  for i := 0 to lbxSSelected.Count - 1 do
+  { Songs which can not be presented are removed from the selection: the
+    presentation console maps the selection to the slides by position. }
+  for i := lbxSSelected.Count - 1 downto 0 do
   begin
-    if lbxSSelected.Items.Objects[i] = nil then Continue;
+    if lbxSSelected.Items.Objects[i] = nil then
+    begin
+      lbxSSelected.Items.Delete(i);
+      Continue;
+    end;
     Song := lyrics.TSong.Create;
     //Get Song Name
     songname := TRepoFile(lbxSSelected.Items.Objects[i]).Name;
@@ -1155,6 +1166,7 @@ begin
       Application.MessageBox(PChar(StringReplace(StrCanNotOpenSong,
         '{songname}', songname, [rfReplaceAll])), PChar(StrError), MB_OK + MB_ICONERROR);
       Song.Free;
+      lbxSSelected.Items.Delete(i);
       Continue;
     end;
     if Song.IsEmpty then
@@ -1162,9 +1174,11 @@ begin
       Application.MessageBox(PChar(StringReplace(StrSongIsEmpty,
         '{songname}', songname, [rfReplaceAll])), PChar(StrError), MB_OK + MB_ICONERROR);
       Song.Free;
+      lbxSSelected.Items.Delete(i);
     end
     else
-      Songlist.Add(song);
+      { We iterate backwards, so the song is inserted at the beginning }
+      Songlist.Insert(0, song);
   end;
 end;
 
@@ -1761,7 +1775,8 @@ begin
       SongFile := TRepoFile(lbxSSelected.Items.Objects[i]);
       if SongFile = nil then
         SongFile := FindSong(lbxSSelected.Items.Strings[i]);
-      if SongFile = nil then Continue;
+      { Skip songs which have been archived or deleted in the meantime }
+      if (SongFile = nil) or (not FileExists(SongFile.FilePath)) then Continue;
       HasStyle := GetCustomStyleForSong(SongFile.FilePath, Style);
       try
         JSONFile.AddSong(SongFile.FilePath, SongFile.FileName, HasStyle, Style);
