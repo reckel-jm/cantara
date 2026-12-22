@@ -91,13 +91,13 @@ msgstr "زيادة السطوع بـ "
 
 #: settings.strdefaultmetatemplate
 msgid ""
-"{%author%}Author: {author}\n"
-"{%bible%}Bible Reference: {bible}\n"
-"{%ccli-songnumber%}CCLI song number: {ccli-songnumber} | License Number: {ccli-licensenumber}"
+"{{#if author}}Author: {{author}}{{/if}}\n"
+"{{#if bible}}Bible Reference: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}CCLI song number: {{ccli_song_number}} | License Number: {{ccli_license_number}}{{/if}}"
 msgstr ""
-"{%author%}المؤلف: {author}\n"
-"{%bible%}المرجع الكتابي: {bible}\n"
-"{%ccli-songnumber%}رقم الأغنية في CCLI: {ccli-songnumber} | رقم الترخيص: {ccli-licensenumber}"
+"{{#if author}}المؤلف: {{author}}{{/if}}\n"
+"{{#if bible}}المرجع الكتابي: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}رقم الأغنية في CCLI: {{ccli_song_number}} | رقم الترخيص: {{ccli_license_number}}{{/if}}"
 
 #: settings.strerrorcaption
 msgctxt "settings.strerrorcaption"

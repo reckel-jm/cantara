@@ -91,13 +91,13 @@ msgstr "밝기 증가: "
 
 #: settings.strdefaultmetatemplate
 msgid ""
-"{%author%}Author: {author}\n"
-"{%bible%}Bible Reference: {bible}\n"
-"{%ccli-songnumber%}CCLI song number: {ccli-songnumber} | License Number: {ccli-licensenumber}"
+"{{#if author}}Author: {{author}}{{/if}}\n"
+"{{#if bible}}Bible Reference: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}CCLI song number: {{ccli_song_number}} | License Number: {{ccli_license_number}}{{/if}}"
 msgstr ""
-"{%author%}작곡가: {author}\n"
-"{%bible%}성경 구절: {bible}\n"
-"{%ccli-songnumber%}CCLI 곡 번호: {ccli-songnumber} | 라이선스 번호: {ccli-licensenumber}"
+"{{#if author}}작곡가: {{author}}{{/if}}\n"
+"{{#if bible}}성경 구절: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}CCLI 곡 번호: {{ccli_song_number}} | 라이선스 번호: {{ccli_license_number}}{{/if}}"
 
 #: settings.strerrorcaption
 msgctxt "settings.strerrorcaption"

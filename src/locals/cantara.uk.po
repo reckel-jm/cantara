@@ -91,13 +91,13 @@ msgstr "Збільшити яскравість на "
 
 #: settings.strdefaultmetatemplate
 msgid ""
-"{%author%}Author: {author}\n"
-"{%bible%}Bible Reference: {bible}\n"
-"{%ccli-songnumber%}CCLI song number: {ccli-songnumber} | License Number: {ccli-licensenumber}"
+"{{#if author}}Author: {{author}}{{/if}}\n"
+"{{#if bible}}Bible Reference: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}CCLI song number: {{ccli_song_number}} | License Number: {{ccli_license_number}}{{/if}}"
 msgstr ""
-"{%author%}Автор: {author}\n"
-"{%bible%}Посилання на Біблію: {bible}\n"
-"{%ccli-songnumber%}Номер пісні CCLI: {ccli-songnumber} | Номер ліцензії: {ccli-licensenumber}"
+"{{#if author}}Автор: {{author}}{{/if}}\n"
+"{{#if bible}}Посилання на Біблію: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}Номер пісні CCLI: {{ccli_song_number}} | Номер ліцензії: {{ccli_license_number}}{{/if}}"
 
 #: settings.strerrorcaption
 msgctxt "settings.strerrorcaption"

@@ -91,13 +91,13 @@ msgstr "הגבר בהירות ב־"
 
 #: settings.strdefaultmetatemplate
 msgid ""
-"{%author%}Author: {author}\n"
-"{%bible%}Bible Reference: {bible}\n"
-"{%ccli-songnumber%}CCLI song number: {ccli-songnumber} | License Number: {ccli-licensenumber}"
+"{{#if author}}Author: {{author}}{{/if}}\n"
+"{{#if bible}}Bible Reference: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}CCLI song number: {{ccli_song_number}} | License Number: {{ccli_license_number}}{{/if}}"
 msgstr ""
-"{%author%}מחבר: {author}\n"
-"{%bible%}הפניה לתנ\"ך: {bible}\n"
-"{%ccli-songnumber%}מספר שיר CCLI: {ccli-songnumber} | מספר רישיון: {ccli-licensenumber}"
+"{{#if author}}מחבר: {{author}}{{/if}}\n"
+"{{#if bible}}הפניה לתנ\"ך: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}מספר שיר CCLI: {{ccli_song_number}} | מספר רישיון: {{ccli_license_number}}{{/if}}"
 
 #: settings.strerrorcaption
 msgctxt "settings.strerrorcaption"

@@ -91,13 +91,13 @@ msgstr "Parlaklığı artır: "
 
 #: settings.strdefaultmetatemplate
 msgid ""
-"{%author%}Author: {author}\n"
-"{%bible%}Bible Reference: {bible}\n"
-"{%ccli-songnumber%}CCLI song number: {ccli-songnumber} | License Number: {ccli-licensenumber}"
+"{{#if author}}Author: {{author}}{{/if}}\n"
+"{{#if bible}}Bible Reference: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}CCLI song number: {{ccli_song_number}} | License Number: {{ccli_license_number}}{{/if}}"
 msgstr ""
-"{%author%}Yazar: {author}\n"
-"{%bible%}Kutsal Kitap Referansı: {bible}\n"
-"{%ccli-songnumber%}CCLI şarkı numarası: {ccli-songnumber} | Lisans Numarası: {ccli-licensenumber}"
+"{{#if author}}Yazar: {{author}}{{/if}}\n"
+"{{#if bible}}Kutsal Kitap Referansı: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}CCLI şarkı numarası: {{ccli_song_number}} | Lisans Numarası: {{ccli_license_number}}{{/if}}"
 
 #: settings.strerrorcaption
 msgctxt "settings.strerrorcaption"

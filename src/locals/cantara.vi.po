@@ -91,13 +91,13 @@ msgstr "Tăng độ sáng thêm "
 
 #: settings.strdefaultmetatemplate
 msgid ""
-"{%author%}Author: {author}\n"
-"{%bible%}Bible Reference: {bible}\n"
-"{%ccli-songnumber%}CCLI song number: {ccli-songnumber} | License Number: {ccli-licensenumber}"
+"{{#if author}}Author: {{author}}{{/if}}\n"
+"{{#if bible}}Bible Reference: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}CCLI song number: {{ccli_song_number}} | License Number: {{ccli_license_number}}{{/if}}"
 msgstr ""
-"{%author%}Tác giả: {author}\n"
-"{%bible%}Tham chiếu Kinh Thánh: {bible}\n"
-"{%ccli-songnumber%}Số bài hát CCLI: {ccli-songnumber} | Số giấy phép: {ccli-licensenumber}"
+"{{#if author}}Tác giả: {{author}}{{/if}}\n"
+"{{#if bible}}Tham chiếu Kinh Thánh: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}Số bài hát CCLI: {{ccli_song_number}} | Số giấy phép: {{ccli_license_number}}{{/if}}"
 
 #: settings.strerrorcaption
 msgctxt "settings.strerrorcaption"

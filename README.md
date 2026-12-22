@@ -75,11 +75,19 @@ If you would like to compile the latest not stable state in the master branch, y
 
     `git clone --recurse-submodules git@github.com:reckel-jm/cantara.git`
 
- 3. Open the `lazarus.lpi` file *as a project* in Lazarus and compile it **or** use `lazbuild` for the compilation via the command line to compile the used packages first and then compile the Cantara project itself:
+ 3. Install [Rust](https://rustup.rs) and build the [cantara-songlib](https://github.com/CantaraProject/cantara-songlib), which reads the song files for both Cantara 2 and Cantara 3 (on Windows, use the Git Bash). This has to be repeated only if the submodule changes:
 
-   `lazbuild -B src/bgrabitmap/bgrabitmap/bgrabitmappack.lpk && lazbuild -B src/metadarkstyle/metadarkstyle.lpk && lazbuild -B src/Cantara.lpi && lazbuild -B src/Cantara.lpi`
+    `./build-songlib.sh`
 
-On Linux, you can change the used graphical framework via the `--ws=qt6` `--ws=qt5` or `--ws=gtk2` option. In addition, you can build the projekt via `make`.
+    On Linux and macOS, the library becomes a part of the program. On Windows, it is a `cantara_songlib.dll` which has to be in the same folder as `cantara.exe`.
+
+ 4. Open the `src/Cantara.lpi` file *as a project* in Lazarus and compile it **or** use `lazbuild` for the compilation via the command line to compile the used packages first and then compile the Cantara project itself:
+
+   `lazbuild -B src/bgrabitmap/bgrabitmap/bgrabitmappack.lpk && lazbuild -B src/metadarkstyle/metadarkstyle.lpk && lazbuild -B src/Cantara.lpi`
+
+On Linux, you can change the used graphical framework via the `--ws=qt6` `--ws=qt5` or `--ws=gtk2` option. In addition, you can build the project via `make`, which includes the cantara-songlib.
+
+Packages which are built without internet access, like the one on Flathub, need the sources of the Rust crates in advance. See [docs/flatpak.md](docs/flatpak.md).
 
 > [!WARNING]
 > The state of the master branch is not stable and not ready for productive use! If you want a stable version, please go to the [releases section](releases/).

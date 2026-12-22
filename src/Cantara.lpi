@@ -73,9 +73,11 @@
           </Target>
           <SearchPaths>
             <IncludeFiles Value="$(ProjOutDir)"/>
+            <Libraries Value="native/$(TargetCPU)-$(TargetOS)"/>
             <OtherUnitFiles Value="frames;exporters;tests;generics;forms;interfaces;controller"/>
             <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)"/>
           </SearchPaths>
+          <Conditionals Value="// Rust needs it to catch its own errors&#xA;if TargetOS='linux' then&#xA;  CustomOptions += ' -k--eh-frame-hdr';"/>
           <CodeGeneration>
             <SmartLinkUnit Value="True"/>
             <RelocatableUnit Value="True"/>
@@ -114,9 +116,11 @@
           </Target>
           <SearchPaths>
             <IncludeFiles Value="$(ProjOutDir)"/>
+            <Libraries Value="native/$(TargetCPU)-$(TargetOS)"/>
             <OtherUnitFiles Value="frames;exporters;tests;generics;forms;interfaces;controller"/>
             <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)"/>
           </SearchPaths>
+          <Conditionals Value="// Rust needs it to catch its own errors&#xA;if TargetOS='linux' then&#xA;  CustomOptions += ' -k--eh-frame-hdr';"/>
           <CodeGeneration>
             <SmartLinkUnit Value="True"/>
             <RelocatableUnit Value="True"/>
@@ -155,9 +159,11 @@
           </Target>
           <SearchPaths>
             <IncludeFiles Value="$(ProjOutDir)"/>
+            <Libraries Value="native/$(TargetCPU)-$(TargetOS)"/>
             <OtherUnitFiles Value="frames;exporters;tests;generics;forms;interfaces;controller"/>
             <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)"/>
           </SearchPaths>
+          <Conditionals Value="// Rust needs it to catch its own errors&#xA;if TargetOS='linux' then&#xA;  CustomOptions += ' -k--eh-frame-hdr';"/>
           <Parsing>
             <SyntaxOptions>
               <IncludeAssertionCode Value="True"/>
@@ -205,9 +211,11 @@
           </Target>
           <SearchPaths>
             <IncludeFiles Value="$(ProjOutDir)"/>
+            <Libraries Value="native/$(TargetCPU)-$(TargetOS)"/>
             <OtherUnitFiles Value="frames;exporters;tests;generics;forms;interfaces;controller"/>
             <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)"/>
           </SearchPaths>
+          <Conditionals Value="// Rust needs it to catch its own errors&#xA;if TargetOS='linux' then&#xA;  CustomOptions += ' -k--eh-frame-hdr';"/>
           <Parsing>
             <SyntaxOptions>
               <IncludeAssertionCode Value="True"/>
@@ -255,9 +263,11 @@
           </Target>
           <SearchPaths>
             <IncludeFiles Value="$(ProjOutDir)"/>
+            <Libraries Value="native/$(TargetCPU)-$(TargetOS)"/>
             <OtherUnitFiles Value="frames;exporters;tests;generics;forms;models;interfaces;metadarkstyle;controller"/>
             <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)"/>
           </SearchPaths>
+          <Conditionals Value="// Rust needs it to catch its own errors&#xA;if TargetOS='linux' then&#xA;  CustomOptions += ' -k--eh-frame-hdr';"/>
           <Parsing>
             <SyntaxOptions>
               <IncludeAssertionCode Value="True"/>
@@ -305,9 +315,11 @@
           </Target>
           <SearchPaths>
             <IncludeFiles Value="$(ProjOutDir)"/>
+            <Libraries Value="native/$(TargetCPU)-$(TargetOS)"/>
             <OtherUnitFiles Value="frames;exporters;tests;generics;forms;models;interfaces;controller"/>
             <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)"/>
           </SearchPaths>
+          <Conditionals Value="// Rust needs it to catch its own errors&#xA;if TargetOS='linux' then&#xA;  CustomOptions += ' -k--eh-frame-hdr';"/>
           <CodeGeneration>
             <SmartLinkUnit Value="True"/>
             <RelocatableUnit Value="True"/>
@@ -346,9 +358,11 @@
           </Target>
           <SearchPaths>
             <IncludeFiles Value="$(ProjOutDir)"/>
+            <Libraries Value="native/$(TargetCPU)-$(TargetOS)"/>
             <OtherUnitFiles Value="frames;exporters;tests;generics;forms;models;interfaces;metadarkstyle;controller"/>
             <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)"/>
           </SearchPaths>
+          <Conditionals Value="// Rust needs it to catch its own errors&#xA;if TargetOS='linux' then&#xA;  CustomOptions += ' -k--eh-frame-hdr';"/>
           <Parsing>
             <SyntaxOptions>
               <IncludeAssertionCode Value="True"/>
@@ -623,9 +637,11 @@
     </Target>
     <SearchPaths>
       <IncludeFiles Value="$(ProjOutDir)"/>
+      <Libraries Value="native/$(TargetCPU)-$(TargetOS)"/>
       <OtherUnitFiles Value="frames;exporters;tests;generics;forms;models;interfaces;metadarkstyle;controller"/>
       <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)"/>
     </SearchPaths>
+    <Conditionals Value="// Rust needs it to catch its own errors&#xA;if TargetOS='linux' then&#xA;  CustomOptions += ' -k--eh-frame-hdr';"/>
     <CodeGeneration>
       <SmartLinkUnit Value="True"/>
       <RelocatableUnit Value="True"/>

@@ -37,6 +37,16 @@ jobs:
         lazarus-version: ${{ matrix.lazarus-versions }}
         with-cache: false
 
+    # The macOS runner is an ARM machine, but Lazarus is installed for x86_64 there.
+    - name: Build the cantara-songlib
+      shell: bash
+      run: |
+        case "$RUNNER_OS" in
+          Linux)   ./build-songlib.sh x86_64-linux ;;
+          Windows) ./build-songlib.sh x86_64-win64 ;;
+          macOS)   ./build-songlib.sh x86_64-darwin ;;
+        esac
+
     - name: Build and run the Lazarus test suite (Linux)
       if: ${{ matrix.operating-system == 'ubuntu-24.04' }}
       run: |
@@ -52,6 +62,14 @@ jobs:
         cd src
         ./fpccantaraclitest.exe --all --format=plain
         rm fpccantaraclitest.exe
+
+    - name: Build and run the Lazarus test suite (MacOS)
+      if: ${{ matrix.operating-system == 'macos-15' }}
+      run: |
+        lazbuild -B --ws=cocoa src/fpccantaraclitest.lpi
+        cd src
+        ./fpccantaraclitest --all --format=plain
+        rm fpccantaraclitest
 
     - name: Build the Windows Application
       if: ${{ matrix.operating-system == 'windows-latest' }}
@@ -92,7 +110,7 @@ jobs:
 
     - name: Zip Windows Binaries
       if: ${{ matrix.operating-system == 'windows-latest' }}
-      run: 7z a cantara-${{ env.REL_VER }}-windows-x64.zip ./src/cantara.exe ./src/languages ./src/Cantara.ico ./app.cantara.Cantara.desktop ./app.cantara.Cantara.png ./COPYING
+      run: 7z a cantara-${{ env.REL_VER }}-windows-x64.zip ./src/cantara.exe ./src/cantara_songlib.dll ./src/languages ./src/Cantara.ico ./app.cantara.Cantara.desktop ./app.cantara.Cantara.png ./COPYING
 
     - name: Create Windows Installer (InnoSetup)
       if: ${{ matrix.operating-system == 'windows-latest' }}
