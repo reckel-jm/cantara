@@ -2,6 +2,7 @@ on:
   push:
     branches:
       - master
+      - claude/sleepy-hawking-cgr35d
   pull_request:
   release:
     types: [published]
