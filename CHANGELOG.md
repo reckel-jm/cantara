@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased]
+
+### Changes
+
+- **Songs are read by the cantara-songlib**: Cantara 2 now uses the same library as Cantara 3 to read song files and to create the slides, so both show a song in the same way. Differences to former versions:
+  - CCLI files: several authors are separated by commas, the copyright is available as `copyright`, and the numbers are called `ccli_song_number` and `ccli_license_number`. The former names `ccli-songnumber` and `ccli-licensenumber` still work in templates and song files.
+  - Several empty lines in a row do not create empty slides anymore.
+  - `.txt` files exported from SongSelect are recognised as CCLI files, and files encoded in Windows-1252 are read correctly.
+- **Handlebars templates for the meta data**: The meta data are now formatted by a [Handlebars](https://handlebarsjs.com) template like in Cantara 3, e.g. `{{#if author}}Author: {{author}}{{/if}}` instead of `{%author%}Author: {author}`. Existing settings are converted automatically. The settings show an invalid template in red.
+- Building Cantara requires Rust, see the README.
+
+---
+
 ## [2.7.1] - 2026-02-27
 
 ### New Features

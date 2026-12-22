@@ -4,3 +4,6 @@
 [submodule "src/metadarkstyle"]
 	path = src/metadarkstyle
 	url = https://github.com/zamtmn/metadarkstyle
+[submodule "src/cantara-songlib"]
+	path = src/cantara-songlib
+	url = https://github.com/CantaraProject/cantara-songlib.git

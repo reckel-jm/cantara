@@ -54,6 +54,9 @@ fpccantaratest
 
 *.wpo
 
+# The cantara-songlib, see build-songlib.sh
+src/native/
+
 src/locals/*.mo
 src/cantaracli
 cataracli

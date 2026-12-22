@@ -91,13 +91,13 @@ msgstr "Aumenta la luminosità di "
 
 #: settings.strdefaultmetatemplate
 msgid ""
-"{%author%}Author: {author}\n"
-"{%bible%}Bible Reference: {bible}\n"
-"{%ccli-songnumber%}CCLI song number: {ccli-songnumber} | License Number: {ccli-licensenumber}"
+"{{#if author}}Author: {{author}}{{/if}}\n"
+"{{#if bible}}Bible Reference: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}CCLI song number: {{ccli_song_number}} | License Number: {{ccli_license_number}}{{/if}}"
 msgstr ""
-"{%author%}Autore: {author}\n"
-"{%bible%}Riferimento biblico: {bible}\n"
-"{%ccli-songnumber%}Numero canzone CCLI: {ccli-songnumber} | Numero licenza: {ccli-licensenumber}"
+"{{#if author}}Autore: {{author}}{{/if}}\n"
+"{{#if bible}}Riferimento biblico: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}Numero canzone CCLI: {{ccli_song_number}} | Numero licenza: {{ccli_license_number}}{{/if}}"
 
 #: settings.strerrorcaption
 msgctxt "settings.strerrorcaption"

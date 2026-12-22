@@ -90,13 +90,13 @@ msgstr "增加亮度 "
 
 #: settings.strdefaultmetatemplate
 msgid ""
-"{%author%}Author: {author}\n"
-"{%bible%}Bible Reference: {bible}\n"
-"{%ccli-songnumber%}CCLI song number: {ccli-songnumber} | License Number: {ccli-licensenumber}"
+"{{#if author}}Author: {{author}}{{/if}}\n"
+"{{#if bible}}Bible Reference: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}CCLI song number: {{ccli_song_number}} | License Number: {{ccli_license_number}}{{/if}}"
 msgstr ""
-"{%author%}作者：{author}\n"
-"{%bible%}聖經參考：{bible}\n"
-"{%ccli-songnumber%}CCLI 歌曲編號：{ccli-songnumber} | 授權編號：{ccli-licensenumber}"
+"{{#if author}}作者：{{author}}{{/if}}\n"
+"{{#if bible}}聖經參考：{{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}CCLI 歌曲編號：{{ccli_song_number}} | 授權編號：{{ccli_license_number}}{{/if}}"
 
 #: settings.strerrorcaption
 msgctxt "settings.strerrorcaption"

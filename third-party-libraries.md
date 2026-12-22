@@ -18,6 +18,16 @@ Beside the standard libraries of Lazarus, the following packages have been used:
 * [bgrabitmap](https://github.com/bgrabitmap/bgrabitmap): released under a [modified LGPL](https://github.com/bgrabitmap/bgrabitmap/blob/master/COPYING.modifiedLGPL.txt)
 * [MetaDarkStyle](https://github.com/zamtmn/metadarkstyle): released under LGPL 2.1 or later
 
+## The cantara-songlib
+
+* [cantara-songlib](https://github.com/CantaraProject/cantara-songlib): released under AGPL 3.0. It reads the song files and creates the slides. The binaries of Cantara are a combined work according to section 13 of the GPL 3.0 and the AGPL 3.0.
+
+The cantara-songlib uses these Rust crates, among others:
+
+* [handlebars](https://github.com/sunng87/handlebars-rust): released under MIT
+* [pest](https://github.com/pest-parser/pest): released under MIT or Apache 2.0
+* [serde](https://github.com/serde-rs/serde), [serde_json](https://github.com/serde-rs/json) and [serde_yaml](https://github.com/dtolnay/serde-yaml): released under MIT or Apache 2.0
+
 ## Other used libaries inside the project
 
 * [pptxgenjs](https://github.com/gitbrent/pptxgenjs): released under MIT

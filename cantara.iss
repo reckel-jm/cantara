@@ -29,6 +29,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"
 
 [Files]
 Source: "{#ReleaseDir}cantara.exe"; DestDir: "{app}"; DestName: "{#MyAppExeName}"; Flags: ignoreversion;
+; Reads the song files, has to be next to the program
+Source: "{#ReleaseDir}cantara_songlib.dll"; DestDir: "{app}"; Flags: ignoreversion;
 ; This line handles all .mo files and creates the subfolders automatically
 Source: "{#ReleaseDir}languages\*.mo"; DestDir: "{app}\languages"; Flags: ignoreversion recursesubdirs
 Source: "{#ReleaseDir}Cantara.ico"; DestDir: "{app}"; DestName: "Cantara.ico"; Flags: ignoreversion;
