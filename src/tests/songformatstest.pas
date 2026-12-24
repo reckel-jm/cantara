@@ -163,7 +163,10 @@ end;
   does: then the hint in the changelog is outdated. }
 procedure TSongFormatsTest.TestStructuredFileOnlyHasMetaData;
 begin
-  Song.importSongfile(LibraryData + 'Amazing Grace.cssf');
+  { Not the file of the library: Git may check it out with the line breaks of Windows,
+    with which the library does not find the end of the meta data. }
+  ImportText('cantara-test.cssf', '#title: T'#10'#author: John Newton'#10#10 +
+    '#stanza.1'#10'A -- ma -- zing grace'#10);
   AssertEquals('John Newton', Song.MetaDict['author']);
   AssertTrue(Song.IsEmpty);
 end;
