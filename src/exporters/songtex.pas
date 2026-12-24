@@ -51,6 +51,9 @@ type
 
 implementation
 
+uses
+  TextFileHandler;
+
 constructor TSongTeXFile.Create;
 begin
   inherited;
@@ -78,7 +81,8 @@ begin
   if (SongFile = nil) or (not FileExists(SongFile.FilePath)) then Exit;
   SongFileContent := TStringList.Create;
   try
-    SongFileContent.LoadFromFile(SongFile.FilePath);
+    { SongBeamer files may be encoded differently from the rest of the SongTeX file }
+    SongFileContent.Text := ReadTextFile(SongFile.FilePath);
     FileContent.Add('\beginfile{' + SongFile.FileName + '}');
     fileContent.AddStrings(SongFileContent);
     FileContent.Add('\endfile');

@@ -47,6 +47,11 @@ interface
 uses
   Classes, SysUtils, fgl, CantaraSonglib;
 
+const
+  { The files the cantara-songlib can read, as a mask for searching them. Text files are
+    either exports of CCLI SongSelect or in the song format. }
+  SongFileMask = '*.song;*.cssf;*.yml;*.yaml;*.ccli;*.sng;*.txt';
+
 type
   TStringDict = specialize TFPGMap<String, String>;
 
@@ -62,9 +67,11 @@ type
 
   { TSong }
   { The class TSong represents a song in Cantara. The supported formats are the
-    ones of the cantara-songlib, first of all:
-   * CCLI-Songselect
-   * Song Format }
+    ones of the cantara-songlib, see SongFileMask.
+
+    Cantara 2 shows neither notes nor more than two languages. If a file contains
+    several languages, the main one and the first of the others are kept, as if they had
+    been written in the song format: the second one is shown in place of the spoiler. }
   TSong = class
   private
     FSong: TSonglibSong;
@@ -73,6 +80,8 @@ type
     { Takes over a song of the library and reads its content }
     procedure TakeSong(Song: TSonglibSong);
     procedure ReadSongInfo;
+    { Keeps two languages of a song which has more than one }
+    procedure ReduceToTwoLanguages;
     { Raises an exception if nothing has been imported yet }
     procedure RequireSong;
   public
@@ -113,6 +122,13 @@ type
 
   TSongList = specialize TFPGObjectList<TSong>;
 
+{ The ending of a song file, which consists of two parts for .song.yml files }
+function ExtractSongFileExt(const FileName: String): String;
+{ The name of a song file without its directory and its ending }
+function ExtractSongName(const FileName: String): String;
+{ Whether the ending is one of the supported formats }
+function IsSongFile(const FileName: String): Boolean;
+
 implementation
 
 uses
@@ -120,6 +136,129 @@ uses
 
 const
   FORMAT_CCLI = 'ccli';
+  FORMAT_SONG = 'song';
+  { Stands for the lyrics whose language is not stated in the file }
+  UNNAMED_LANGUAGE = 'default';
+  LANGUAGE_SEPARATOR = '---';
+
+function ExtractSongFileExt(const FileName: String): String;
+var
+  InnerExt: String;
+begin
+  Result := ExtractFileExt(FileName);
+  if SameText(Result, '.yml') Or SameText(Result, '.yaml') then
+  begin
+    InnerExt := ExtractFileExt(ChangeFileExt(ExtractFileName(FileName), ''));
+    if SameText(InnerExt, '.song') then Result := InnerExt + Result;
+  end;
+end;
+
+function ExtractSongName(const FileName: String): String;
+begin
+  Result := ExtractFileName(FileName);
+  SetLength(Result, Length(Result) - Length(ExtractSongFileExt(Result)));
+end;
+
+function IsSongFile(const FileName: String): Boolean;
+var
+  Extension: String;
+begin
+  Extension := LowerCase(ExtractFileExt(FileName));
+  Result := (Extension <> '') And
+    (Pos(';*' + Extension + ';', ';' + SongFileMask + ';') > 0);
+end;
+
+{ Finds the main language of a song and the first one of the others. The result is false
+  if there is only one language. }
+function FindTwoLanguages(const SongJSON: String; out Main, Second: String): Boolean;
+var
+  Song: TJSONObject;
+  Part, Content: TJSONEnum;
+  ContentType, Language: TJSONData;
+  Languages: TStringList;
+  Candidate: String;
+begin
+  Main := '';
+  Second := '';
+  Languages := TStringList.Create;
+  Song := GetJSON(SongJSON) as TJSONObject;
+  try
+    { Lyrics without a language are in the default one of the song }
+    Main := UNNAMED_LANGUAGE;
+    if not Song.Nulls['default_language'] then
+      Main := LowerCase(Trim(Song.Strings['default_language']));
+    for Part In Song.Arrays['parts'] do
+      for Content In (Part.Value as TJSONObject).Arrays['contents'] do
+      begin
+        ContentType := (Content.Value as TJSONObject).Find('content_type');
+        { Notes and chords do not have a language }
+        if not (ContentType is TJSONObject) then Continue;
+        Language := ContentType.FindPath('Lyrics.language');
+        if Language = nil then Continue;
+        if Language is TJSONObject then
+          Languages.Add(TJSONObject(Language).Strings['Specific'])
+        else
+          Languages.Add(Main);
+      end;
+    if Languages.Count = 0 then Exit(False);
+    if Languages.IndexOf(Main) < 0 then Main := Languages[0];
+    for Candidate In Languages do
+      if Candidate <> Main then
+      begin
+        Second := Candidate;
+        Exit(True);
+      end;
+    Result := False;
+  finally
+    Song.Free;
+    Languages.Free;
+  end;
+end;
+
+{ Writes a song with two languages in the song format }
+function WriteBilingualSong(Song: TSonglibSong; const Main, Second: String): String;
+var
+  Settings: TJSONObject;
+  SongSlides: TJSONArray;
+  SongSlide, Row: TJSONEnum;
+  Rows: TJSONArray;
+  Lines: TStringList;
+  Line: String;
+begin
+  Lines := TStringList.Create;
+  SongSlides := nil;
+  Settings := TJSONObject.Create([
+    'title_slide', False,
+    'show_spoiler', False,
+    'empty_last_slide', False,
+    'language', TJSONObject.Create(['Complex', TJSONArray.Create([
+      TJSONObject.Create(['Lyrics', Main]), TJSONObject.Create(['Lyrics', Second])])])]);
+  try
+    { The tags are the lines in front of the lyrics }
+    Lines.Text := SonglibToSongFormat(Song);
+    while (Lines.Count > 0) And (Pos('#', Lines[Lines.Count - 1]) <> 1) do
+      Lines.Delete(Lines.Count - 1);
+    { Without a maximum of lines, every slide is a part of the song in singing order. It
+      has a row for each language in which the part is available. }
+    SongSlides := GetJSON(SonglibSlides(Song, Settings.AsJSON)) as TJSONArray;
+    for SongSlide In SongSlides do
+    begin
+      Rows := SongSlide.Value.FindPath('slide_content.Complex.rows') as TJSONArray;
+      Line := '';
+      for Row In Rows do
+      begin
+        Lines.Add(Line);
+        Lines.Add((Row.Value as TJSONObject).Strings['content']);
+        Line := LANGUAGE_SEPARATOR;
+      end;
+    end;
+    Result := Lines.Text;
+  finally
+    SongSlides.Free;
+    Settings.Free;
+    Lines.Free;
+  end;
+end;
 
 constructor TSong.Create;
 begin
@@ -140,9 +279,7 @@ procedure TSong.importSongfile(filepath: String);
 begin
   TakeSong(SonglibOpenFile(filepath));
   self.CompleteFilePath := filepath;
-  { ChangeFileExt only strips the extension of the file name itself, so dots in
-    directory names (e.g. "/home/user/songs.song/Song.song") do not matter. }
-  self.FileNameWithoutEnding := ChangeFileExt(ExtractFileName(filepath), '');
+  self.FileNameWithoutEnding := ExtractSongName(filepath);
 end;
 
 procedure TSong.importSongFromStringList(stringlist: TStringList; Title: String);
@@ -157,6 +294,23 @@ begin
   SonglibFree(FSong);
   FSong := Song;
   ReadSongInfo;
+  ReduceToTwoLanguages;
+end;
+
+procedure TSong.ReduceToTwoLanguages;
+var
+  Main, Second, FileFormat: String;
+  Reduced: TSonglibSong;
+begin
+  { The song format has two languages at most, and the library handles them already }
+  if (FFormat = FORMAT_SONG) Or (FImportError <> '') then Exit;
+  if not FindTwoLanguages(SonglibToJSON(FSong), Main, Second) then Exit;
+  Reduced := SonglibOpenText(WriteBilingualSong(FSong, Main, Second), 'reduced.song');
+  SonglibFree(FSong);
+  FSong := Reduced;
+  FileFormat := FFormat;
+  ReadSongInfo;
+  FFormat := FileFormat;
 end;
 
 procedure TSong.ReadSongInfo;

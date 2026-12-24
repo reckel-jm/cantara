@@ -147,9 +147,11 @@ begin
   begin
     RepoFile := TRepoFile.Create;
     RepoFile.Name := NewSongName;
-    RepoFile.FileExtension := '.song';
+    { The content is copied as it is, so the copy has the same format }
+    RepoFile.FileExtension :=
+      ExtractSongFileExt((Frame As TfrmDisplaySongContent).openFile.FileName);
     RepoFile.FileName := RepoFile.Name + RepoFile.FileExtension;
-    NewFilePath := frmSettings.edtRepoPath.Text + PathDelim + NewSongName + '.song';
+    NewFilePath := frmSettings.edtRepoPath.Text + PathDelim + RepoFile.FileName;
     RepoFile.FilePath := NewFilePath;
     (Frame As TfrmDisplaySongContent).memoCode.Lines.SaveToFile(NewFilePath, TEncoding.UTF8);
     SetLength(Repo, Length(Repo) + 1);

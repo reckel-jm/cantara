@@ -8,6 +8,8 @@
   - CCLI files: several authors are separated by commas, the copyright is available as `copyright`, and the numbers are called `ccli_song_number` and `ccli_license_number`. The former names `ccli-songnumber` and `ccli-licensenumber` still work in templates and song files.
   - Several empty lines in a row do not create empty slides anymore.
   - `.txt` files exported from SongSelect are recognised as CCLI files, and files encoded in Windows-1252 are read correctly.
+- **All song formats of the cantara-songlib**: Besides `.song`, `.ccli` and `.txt`, the song repository now contains `.song.yml` (also `.yml` and `.yaml`), SongBeamer (`.sng`) and `.cssf` files. Notes are not shown. Of a song in several languages, the main one and a second one are used; the second one is shown in place of the spoiler. The cantara-songlib only reads the meta data of `.cssf` files so far, so they can be edited, but not be presented yet.
+- The song editor and the exports read files encoded in UTF-16 and Windows-1252 correctly.
 - **Handlebars templates for the meta data**: The meta data are now formatted by a [Handlebars](https://handlebarsjs.com) template like in Cantara 3, e.g. `{{#if author}}Author: {{author}}{{/if}}` instead of `{%author%}Author: {author}`. Existing settings are converted automatically. The settings show an invalid template in red.
 - Building Cantara requires Rust, see the README.
 
