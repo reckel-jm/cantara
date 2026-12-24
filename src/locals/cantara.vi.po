@@ -91,13 +91,13 @@ msgstr "Tăng độ sáng thêm "
 
 #: settings.strdefaultmetatemplate
 msgid ""
-"{%author%}Author: {author}\n"
-"{%bible%}Bible Reference: {bible}\n"
-"{%ccli-songnumber%}CCLI song number: {ccli-songnumber} | License Number: {ccli-licensenumber}"
+"{{#if author}}Author: {{author}}{{/if}}\n"
+"{{#if bible}}Bible Reference: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}CCLI song number: {{ccli_song_number}} | License Number: {{ccli_license_number}}{{/if}}"
 msgstr ""
-"{%author%}Tác giả: {author}\n"
-"{%bible%}Tham chiếu Kinh Thánh: {bible}\n"
-"{%ccli-songnumber%}Số bài hát CCLI: {ccli-songnumber} | Số giấy phép: {ccli-licensenumber}"
+"{{#if author}}Tác giả: {{author}}{{/if}}\n"
+"{{#if bible}}Tham chiếu Kinh Thánh: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}Số bài hát CCLI: {{ccli_song_number}} | Số giấy phép: {{ccli_license_number}}{{/if}}"
 
 #: settings.strerrorcaption
 msgctxt "settings.strerrorcaption"
@@ -563,10 +563,6 @@ msgctxt "tfrmsettings.caption"
 msgid "Settings"
 msgstr "Cài đặt"
 
-#: tfrmsettings.cbblackscreenonempty.caption
-msgid "Show black screen when slide is empty"
-msgstr "Hiển thị màn hình đen khi slide trống"
-
 #: tfrmsettings.cbemptyframe.caption
 msgid "Empty slide between songs"
 msgstr "Slide trống giữa các bài hát"
@@ -618,10 +614,6 @@ msgstr "Đường dẫn kho bài hát:"
 #: tfrmsettings.lblalignment.caption
 msgid "Alignment: "
 msgstr "Căn lề: "
-
-#: tfrmsettings.lblfadems.caption
-msgid "ms"
-msgstr "ms"
 
 #: tfrmsettings.lblimagebrightness.caption
 msgid "Change Image Transparency:"
@@ -796,10 +788,6 @@ msgstr "Tìm kiếm…"
 msgid "Information about the Program"
 msgstr "Thông tin về chương trình"
 
-#: tfrmsongs.itemeditsongstyle.caption
-msgid "Edit song style..."
-msgstr "Chỉnh sửa kiểu bài hát…"
-
 #: tfrmsongs.itemend.caption
 msgctxt "tfrmsongs.itemend.caption"
 msgid "Close"
@@ -900,78 +888,6 @@ msgstr "Bảng trạng thái SongTeX"
 #: tfrmsongs.savedialog.title
 msgid "Save Song List"
 msgstr "Lưu danh sách bài hát"
-
-#: tfrmsongstyle.btnbrowsebgimage.caption
-msgid "Browse..."
-msgstr "Duyệt…"
-
-#: tfrmsongstyle.btncancel.caption
-msgid "Cancel"
-msgstr "Hủy"
-
-#: tfrmsongstyle.btnfont.caption
-msgid "Select font..."
-msgstr "Chọn phông chữ…"
-
-#: tfrmsongstyle.btnok.caption
-msgid "OK"
-msgstr "OK"
-
-#: tfrmsongstyle.btnreset.caption
-msgid "Reset to global default"
-msgstr "Đặt lại về mặc định toàn cục"
-
-#: tfrmsongstyle.caption
-msgid "Song Style Override"
-msgstr "Ghi đè kiểu bài hát"
-
-#: tfrmsongstyle.cbshowbgimage.caption
-msgid "Show background image"
-msgstr "Hiển thị hình nền"
-
-#: tfrmsongstyle.cbusecustomstyle.caption
-msgid "Use custom style for this song"
-msgstr "Sử dụng kiểu tùy chỉnh cho bài hát này"
-
-#: tfrmsongstyle.gbalign.caption
-msgid "Horizontal Alignment"
-msgstr "Căn chỉnh ngang"
-
-#: tfrmsongstyle.gbbackground.caption
-msgid "Background"
-msgstr "Nền"
-
-#: tfrmsongstyle.gbfont.caption
-msgid "Font && Text Colour"
-msgstr "Phông chữ & Màu chữ"
-
-#: tfrmsongstyle.gbpreview.caption
-msgid "Preview"
-msgstr "Xem trước"
-
-#: tfrmsongstyle.lblalignlabel.caption
-msgid "Alignment:"
-msgstr "Căn chỉnh:"
-
-#: tfrmsongstyle.lblbgcolorlabel.caption
-msgid "Background colour:"
-msgstr "Màu nền:"
-
-#: tfrmsongstyle.lblbgimagelabel.caption
-msgid "Path:"
-msgstr "Đường dẫn:"
-
-#: tfrmsongstyle.lblfontpreview.caption
-msgid "Arial, 24 pt"
-msgstr "Arial, 24 pt"
-
-#: tfrmsongstyle.lbltextcolorlabel.caption
-msgid "Text colour:"
-msgstr "Màu chữ:"
-
-#: tfrmsongstyle.lbltransparency.caption
-msgid "Transparency (%):"
-msgstr "Độ trong suốt (%):"
 
 #: tfrmwelcome.btnaddexamplesong.caption
 msgid "Add \"Amazing Grace\" as an example"

@@ -4,7 +4,8 @@ program fpccantaraclitest;
 
 uses
   Classes, consoletestrunner, LyricsTests, MultiLanguage, FilehandlerTest,
-  testconstants, contentselectionmodeltest, contentselectionmodel;
+  testconstants, contentselectionmodeltest, contentselectionmodel, SlidesTest,
+  MetaTemplateTest;
 
 type
 

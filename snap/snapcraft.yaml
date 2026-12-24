@@ -46,6 +46,7 @@ parts:
       - lcl-utils
       - lazarus          # Pulls in Lazarus IDE and LCL
       - fpc              # Pulls in Free Pascal Compiler
+      - curl
       - wget
     stage-packages:
       # - libqt5pas1       # Runtime library bundled into the final
@@ -93,6 +94,15 @@ parts:
       wget "https://github.com/davidbannon/libqt6pas/releases/download/v6.2.10/libqt6pas6-dev_6.2.10-1_${DEB_ARCH}.deb"
       wget "https://github.com/davidbannon/libqt6pas/releases/download/v6.2.10/libqt6pas6_6.2.10-1_${DEB_ARCH}.deb"
       apt install -y "./libqt6pas6_6.2.10-1_${DEB_ARCH}.deb" "./libqt6pas6-dev_6.2.10-1_${DEB_ARCH}.deb"
+
+      # Build the cantara-songlib, which gets linked into the program. The Rust
+      # compiler of Ubuntu 24.04 is too old for it.
+      if ! command -v cargo; then
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+          | sh -s -- -y --profile minimal
+        . "$HOME/.cargo/env"
+      fi
+      ./build-songlib.sh
 
       cd src
 

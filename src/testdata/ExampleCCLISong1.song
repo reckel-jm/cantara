@@ -1,7 +1,7 @@
 #title: Example Song
-#ccli-songnumber: 000000
 #author: Lorem Ipsum
-#ccli-licensenumber: 000000
+#ccli_license_number: 000000
+#ccli_song_number: 000000
 
 Lorem ipsum dolor sit amet,
 consetetur sadipscing elitr,

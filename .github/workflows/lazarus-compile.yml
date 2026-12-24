@@ -11,7 +11,8 @@ jobs:
     runs-on: ${{ matrix.operating-system }}
     strategy:
       matrix:
-        operating-system: [windows-latest, ubuntu-latest, macos-13]
+        # FPC's legacy installer is incompatible with macOS 26, and libqt6pas requires an older Qt.
+        operating-system: [windows-latest, ubuntu-24.04, macos-15]
         lazarus-versions: [stable]
     
     steps:
@@ -36,8 +37,18 @@ jobs:
         lazarus-version: ${{ matrix.lazarus-versions }}
         with-cache: false
 
+    # The macOS runner is an ARM machine, but Lazarus is installed for x86_64 there.
+    - name: Build the cantara-songlib
+      shell: bash
+      run: |
+        case "$RUNNER_OS" in
+          Linux)   ./build-songlib.sh x86_64-linux ;;
+          Windows) ./build-songlib.sh x86_64-win64 ;;
+          macOS)   ./build-songlib.sh x86_64-darwin ;;
+        esac
+
     - name: Build and run the Lazarus test suite (Linux)
-      if: ${{ matrix.operating-system == 'ubuntu-latest' }}
+      if: ${{ matrix.operating-system == 'ubuntu-24.04' }}
       run: |
         lazbuild -B src/fpccantaraclitest.lpi
         cd src
@@ -52,45 +63,54 @@ jobs:
         ./fpccantaraclitest.exe --all --format=plain
         rm fpccantaraclitest.exe
 
+    - name: Build and run the Lazarus test suite (MacOS)
+      if: ${{ matrix.operating-system == 'macos-15' }}
+      run: |
+        lazbuild -B --ws=cocoa src/fpccantaraclitest.lpi
+        cd src
+        ./fpccantaraclitest --all --format=plain
+        rm fpccantaraclitest
+
     - name: Build the Windows Application
       if: ${{ matrix.operating-system == 'windows-latest' }}
       run: lazbuild -B src/bgrabitmap/bgrabitmap/bgrabitmappack.lpk; lazbuild -B src/metadarkstyle/metadarkstyle.lpk; lazbuild -B src/Cantara.lpi
 
     - name: Install libqt6pas (Ubuntu)
-      if: ${{ matrix.operating-system == 'ubuntu-latest' }}
+      if: ${{ matrix.operating-system == 'ubuntu-24.04' }}
       run: |
         wget https://github.com/davidbannon/libqt6pas/releases/download/v6.2.7/libqt6pas6-dev_6.2.7-1_amd64.deb
         wget https://github.com/davidbannon/libqt6pas/releases/download/v6.2.7/libqt6pas6_6.2.7-1_amd64.deb
         sudo apt install ./libqt6pas6_6.2.7-1_amd64.deb ./libqt6pas6-dev_6.2.7-1_amd64.deb
 
     - name: Build the Linux Application
-      if: ${{ matrix.operating-system == 'ubuntu-latest' }}
+      if: ${{ matrix.operating-system == 'ubuntu-24.04' }}
       run: make
 
     - name: Build the MacOS Application
-      if: ${{ matrix.operating-system == 'macos-13' }}
+      if: ${{ matrix.operating-system == 'macos-15' }}
       run: lazbuild -B src/bgrabitmap/bgrabitmap/bgrabitmappack.lpk && lazbuild -B src/metadarkstyle/metadarkstyle.lpk && lazbuild -B src/Cantara.lpi
 
     # --- PACKAGING WITH DYNAMIC NAMES ---
 
     - name: Zip Linux Binaries
-      if: ${{ matrix.operating-system == 'ubuntu-latest' }}
+      if: ${{ matrix.operating-system == 'ubuntu-24.04' }}
       run: zip -r cantara-${{ env.REL_VER }}-linux-x64.zip cantara src/languages src/Cantara.ico app.cantara.Cantara.desktop app.cantara.Cantara.png COPYING
 
     - name: Create DEB/RPM Packages
-      if: ${{ matrix.operating-system == 'ubuntu-latest' }}
+      if: ${{ matrix.operating-system == 'ubuntu-24.04' }}
       run: |
         sudo apt-get install ruby ruby-dev rubygems build-essential && sudo gem install --no-document fpm
         mkdir -p pkg/usr/local/bin
         cp cantara pkg/usr/local/bin
-        # Use the tag name for fpm versioning
-        CLEAN_VER=$(echo ${{ env.REL_VER }} | sed 's/v//g')
-        fpm -s dir -t deb -n cantara -v $CLEAN_VER -C pkg .
-        fpm -s dir -t rpm -n cantara -v $CLEAN_VER -C pkg .
+        # Use the tag name for fpm versioning, or a valid version for non-release builds
+        CLEAN_VER="${REL_VER#v}"
+        if [ "$CLEAN_VER" = latest ]; then CLEAN_VER=0.0.0; fi
+        fpm -s dir -t deb -n cantara -v "$CLEAN_VER" -C pkg .
+        fpm -s dir -t rpm -n cantara -v "$CLEAN_VER" -C pkg .
 
     - name: Zip Windows Binaries
       if: ${{ matrix.operating-system == 'windows-latest' }}
-      run: 7z a cantara-${{ env.REL_VER }}-windows-x64.zip ./src/cantara.exe ./src/languages ./src/Cantara.ico ./app.cantara.Cantara.desktop ./app.cantara.Cantara.png ./COPYING
+      run: 7z a cantara-${{ env.REL_VER }}-windows-x64.zip ./src/cantara.exe ./src/cantara_songlib.dll ./src/languages ./src/Cantara.ico ./app.cantara.Cantara.desktop ./app.cantara.Cantara.png ./COPYING
 
     - name: Create Windows Installer (InnoSetup)
       if: ${{ matrix.operating-system == 'windows-latest' }}
@@ -99,13 +119,13 @@ jobs:
         path: cantara.iss
 
     - name: Zip MacOS Application
-      if: ${{ matrix.operating-system == 'macos-13' }}
+      if: ${{ matrix.operating-system == 'macos-15' }}
       run: zip -r cantara-${{ env.REL_VER }}-macos-x64.zip src/cantara.app COPYING
 
 
     # --- Artefact Upload ---
     - name: Upload Linux Artifacts
-      if: ${{ matrix.operating-system == 'ubuntu-latest' }}
+      if: ${{ matrix.operating-system == 'ubuntu-24.04' }}
       uses: actions/upload-artifact@v4
       with:
         name: cantara-${{ env.REL_VER }}-linux
@@ -124,7 +144,7 @@ jobs:
           Output/*.exe
 
     - name: Upload MacOS Artifacts
-      if: ${{ matrix.operating-system == 'macos-13' }}
+      if: ${{ matrix.operating-system == 'macos-15' }}
       uses: actions/upload-artifact@v4
       with:
         name: cantara-${{ env.REL_VER }}-macos

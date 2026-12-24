@@ -91,13 +91,13 @@ msgstr "밝기 증가: "
 
 #: settings.strdefaultmetatemplate
 msgid ""
-"{%author%}Author: {author}\n"
-"{%bible%}Bible Reference: {bible}\n"
-"{%ccli-songnumber%}CCLI song number: {ccli-songnumber} | License Number: {ccli-licensenumber}"
+"{{#if author}}Author: {{author}}{{/if}}\n"
+"{{#if bible}}Bible Reference: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}CCLI song number: {{ccli_song_number}} | License Number: {{ccli_license_number}}{{/if}}"
 msgstr ""
-"{%author%}작곡가: {author}\n"
-"{%bible%}성경 구절: {bible}\n"
-"{%ccli-songnumber%}CCLI 곡 번호: {ccli-songnumber} | 라이선스 번호: {ccli-licensenumber}"
+"{{#if author}}작곡가: {{author}}{{/if}}\n"
+"{{#if bible}}성경 구절: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}CCLI 곡 번호: {{ccli_song_number}} | 라이선스 번호: {{ccli_license_number}}{{/if}}"
 
 #: settings.strerrorcaption
 msgctxt "settings.strerrorcaption"
@@ -563,10 +563,6 @@ msgctxt "tfrmsettings.caption"
 msgid "Settings"
 msgstr "설정"
 
-#: tfrmsettings.cbblackscreenonempty.caption
-msgid "Show black screen when slide is empty"
-msgstr "슬라이드가 비었을 때 검은 화면 표시"
-
 #: tfrmsettings.cbemptyframe.caption
 msgid "Empty slide between songs"
 msgstr "곡 사이에 빈 슬라이드"
@@ -618,10 +614,6 @@ msgstr "곡 저장소 경로:"
 #: tfrmsettings.lblalignment.caption
 msgid "Alignment: "
 msgstr "정렬: "
-
-#: tfrmsettings.lblfadems.caption
-msgid "ms"
-msgstr "ms"
 
 #: tfrmsettings.lblimagebrightness.caption
 msgid "Change Image Transparency:"
@@ -796,10 +788,6 @@ msgstr "검색…"
 msgid "Information about the Program"
 msgstr "프로그램 정보"
 
-#: tfrmsongs.itemeditsongstyle.caption
-msgid "Edit song style..."
-msgstr "곡 스타일 편집…"
-
 #: tfrmsongs.itemend.caption
 msgctxt "tfrmsongs.itemend.caption"
 msgid "Close"
@@ -900,78 +888,6 @@ msgstr "SongTeX 상태 패널"
 #: tfrmsongs.savedialog.title
 msgid "Save Song List"
 msgstr "곡 목록 저장"
-
-#: tfrmsongstyle.btnbrowsebgimage.caption
-msgid "Browse..."
-msgstr "찾아보기…"
-
-#: tfrmsongstyle.btncancel.caption
-msgid "Cancel"
-msgstr "취소"
-
-#: tfrmsongstyle.btnfont.caption
-msgid "Select font..."
-msgstr "글꼴 선택…"
-
-#: tfrmsongstyle.btnok.caption
-msgid "OK"
-msgstr "확인"
-
-#: tfrmsongstyle.btnreset.caption
-msgid "Reset to global default"
-msgstr "전역 기본값으로 재설정"
-
-#: tfrmsongstyle.caption
-msgid "Song Style Override"
-msgstr "곡 스타일 재정의"
-
-#: tfrmsongstyle.cbshowbgimage.caption
-msgid "Show background image"
-msgstr "배경 이미지 표시"
-
-#: tfrmsongstyle.cbusecustomstyle.caption
-msgid "Use custom style for this song"
-msgstr "이 곡에 사용자 지정 스타일 사용"
-
-#: tfrmsongstyle.gbalign.caption
-msgid "Horizontal Alignment"
-msgstr "수평 정렬"
-
-#: tfrmsongstyle.gbbackground.caption
-msgid "Background"
-msgstr "배경"
-
-#: tfrmsongstyle.gbfont.caption
-msgid "Font && Text Colour"
-msgstr "글꼴 및 텍스트 색상"
-
-#: tfrmsongstyle.gbpreview.caption
-msgid "Preview"
-msgstr "미리보기"
-
-#: tfrmsongstyle.lblalignlabel.caption
-msgid "Alignment:"
-msgstr "정렬:"
-
-#: tfrmsongstyle.lblbgcolorlabel.caption
-msgid "Background colour:"
-msgstr "배경 색상:"
-
-#: tfrmsongstyle.lblbgimagelabel.caption
-msgid "Path:"
-msgstr "경로:"
-
-#: tfrmsongstyle.lblfontpreview.caption
-msgid "Arial, 24 pt"
-msgstr "Arial, 24 pt"
-
-#: tfrmsongstyle.lbltextcolorlabel.caption
-msgid "Text colour:"
-msgstr "텍스트 색상:"
-
-#: tfrmsongstyle.lbltransparency.caption
-msgid "Transparency (%):"
-msgstr "투명도 (%):"
 
 #: tfrmwelcome.btnaddexamplesong.caption
 msgid "Add \"Amazing Grace\" as an example"

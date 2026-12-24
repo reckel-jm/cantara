@@ -106,8 +106,7 @@ begin
   FPreviewCanvas := TPresentationCanvasHandler.Create;
   DummySongFile := LoadResourceFileIntoStringList('AMAZING GRACE');
   FExampleSong := TSong.Create;
-  FExampleSong.MetaDict.Add('title', 'Amazing Grace');
-  FExampleSong.importSongFromStringList(DummySongFile);
+  FExampleSong.importSongFromStringList(DummySongFile, 'Amazing Grace');
   DummySongFile.Destroy;
   FillChar(DefaultSlideSettings, SizeOf(DefaultSlideSettings), 0);
   SlideCounter := 0;

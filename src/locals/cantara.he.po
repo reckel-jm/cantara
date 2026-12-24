@@ -91,13 +91,13 @@ msgstr "הגבר בהירות ב־"
 
 #: settings.strdefaultmetatemplate
 msgid ""
-"{%author%}Author: {author}\n"
-"{%bible%}Bible Reference: {bible}\n"
-"{%ccli-songnumber%}CCLI song number: {ccli-songnumber} | License Number: {ccli-licensenumber}"
+"{{#if author}}Author: {{author}}{{/if}}\n"
+"{{#if bible}}Bible Reference: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}CCLI song number: {{ccli_song_number}} | License Number: {{ccli_license_number}}{{/if}}"
 msgstr ""
-"{%author%}מחבר: {author}\n"
-"{%bible%}הפניה לתנ\"ך: {bible}\n"
-"{%ccli-songnumber%}מספר שיר CCLI: {ccli-songnumber} | מספר רישיון: {ccli-licensenumber}"
+"{{#if author}}מחבר: {{author}}{{/if}}\n"
+"{{#if bible}}הפניה לתנ\"ך: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}מספר שיר CCLI: {{ccli_song_number}} | מספר רישיון: {{ccli_license_number}}{{/if}}"
 
 #: settings.strerrorcaption
 msgctxt "settings.strerrorcaption"
@@ -563,10 +563,6 @@ msgctxt "tfrmsettings.caption"
 msgid "Settings"
 msgstr "הגדרות"
 
-#: tfrmsettings.cbblackscreenonempty.caption
-msgid "Show black screen when slide is empty"
-msgstr "הצג מסך שחור כאשר השקופית ריקה"
-
 #: tfrmsettings.cbemptyframe.caption
 msgid "Empty slide between songs"
 msgstr "שקופית ריקה בין שירים"
@@ -618,10 +614,6 @@ msgstr "נתיב מאגר השירים:"
 #: tfrmsettings.lblalignment.caption
 msgid "Alignment: "
 msgstr "יישור: "
-
-#: tfrmsettings.lblfadems.caption
-msgid "ms"
-msgstr "מילישניות"
 
 #: tfrmsettings.lblimagebrightness.caption
 msgid "Change Image Transparency:"
@@ -796,10 +788,6 @@ msgstr "חפש…"
 msgid "Information about the Program"
 msgstr "מידע על התוכנה"
 
-#: tfrmsongs.itemeditsongstyle.caption
-msgid "Edit song style..."
-msgstr "ערוך סגנון שיר…"
-
 #: tfrmsongs.itemend.caption
 msgctxt "tfrmsongs.itemend.caption"
 msgid "Close"
@@ -900,78 +888,6 @@ msgstr "פאנל מצב SongTeX"
 #: tfrmsongs.savedialog.title
 msgid "Save Song List"
 msgstr "שמור רשימת שירים"
-
-#: tfrmsongstyle.btnbrowsebgimage.caption
-msgid "Browse..."
-msgstr "עיון…"
-
-#: tfrmsongstyle.btncancel.caption
-msgid "Cancel"
-msgstr "ביטול"
-
-#: tfrmsongstyle.btnfont.caption
-msgid "Select font..."
-msgstr "בחר גופן…"
-
-#: tfrmsongstyle.btnok.caption
-msgid "OK"
-msgstr "אישור"
-
-#: tfrmsongstyle.btnreset.caption
-msgid "Reset to global default"
-msgstr "אפס לברירת מחדל גלובלית"
-
-#: tfrmsongstyle.caption
-msgid "Song Style Override"
-msgstr "עקיפת סגנון שיר"
-
-#: tfrmsongstyle.cbshowbgimage.caption
-msgid "Show background image"
-msgstr "הצג תמונת רקע"
-
-#: tfrmsongstyle.cbusecustomstyle.caption
-msgid "Use custom style for this song"
-msgstr "השתמש בסגנון מותאם אישית לשיר זה"
-
-#: tfrmsongstyle.gbalign.caption
-msgid "Horizontal Alignment"
-msgstr "יישור אופקי"
-
-#: tfrmsongstyle.gbbackground.caption
-msgid "Background"
-msgstr "רקע"
-
-#: tfrmsongstyle.gbfont.caption
-msgid "Font && Text Colour"
-msgstr "גופן וצבע טקסט"
-
-#: tfrmsongstyle.gbpreview.caption
-msgid "Preview"
-msgstr "תצוגה מקדימה"
-
-#: tfrmsongstyle.lblalignlabel.caption
-msgid "Alignment:"
-msgstr "יישור:"
-
-#: tfrmsongstyle.lblbgcolorlabel.caption
-msgid "Background colour:"
-msgstr "צבע רקע:"
-
-#: tfrmsongstyle.lblbgimagelabel.caption
-msgid "Path:"
-msgstr "נתיב:"
-
-#: tfrmsongstyle.lblfontpreview.caption
-msgid "Arial, 24 pt"
-msgstr "Arial, 24 נקודות"
-
-#: tfrmsongstyle.lbltextcolorlabel.caption
-msgid "Text colour:"
-msgstr "צבע טקסט:"
-
-#: tfrmsongstyle.lbltransparency.caption
-msgid "Transparency (%):"
-msgstr "שקיפות (%):"
 
 #: tfrmwelcome.btnaddexamplesong.caption
 msgid "Add \"Amazing Grace\" as an example"
