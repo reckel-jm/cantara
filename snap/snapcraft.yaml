@@ -42,10 +42,6 @@ parts:
     build-packages:
       - build-essential
       - git
-      - lcl
-      - lcl-utils
-      - lazarus          # Pulls in Lazarus IDE and LCL
-      - fpc              # Pulls in Free Pascal Compiler
       - curl
       - wget
     stage-packages:
@@ -94,6 +90,11 @@ parts:
       wget "https://github.com/davidbannon/libqt6pas/releases/download/v6.2.10/libqt6pas6-dev_6.2.10-1_${DEB_ARCH}.deb"
       wget "https://github.com/davidbannon/libqt6pas/releases/download/v6.2.10/libqt6pas6_6.2.10-1_${DEB_ARCH}.deb"
       apt install -y "./libqt6pas6_6.2.10-1_${DEB_ARCH}.deb" "./libqt6pas6-dev_6.2.10-1_${DEB_ARCH}.deb"
+
+      # Install FPC and Lazarus. The ones of Ubuntu 24.04 are too old, so the same
+      # versions as in the CI are used.
+      ./install-fpc-lazarus.sh "$HOME/fpc-lazarus"
+      export PATH="$HOME/fpc-lazarus/fpc/bin:$HOME/fpc-lazarus/lazarus:$PATH"
 
       # Build the cantara-songlib, which gets linked into the program. The Rust
       # compiler of Ubuntu 24.04 is too old for it.
