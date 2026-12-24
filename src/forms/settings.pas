@@ -123,15 +123,15 @@ resourcestring
   strPictureOriginalState = 'Picture is shown as it is';
   strErrorCaption = 'Error';
   strValidSongRepository = 'Please choose a valid folder for the song repository!';
-  strDefaultMetaTemplate = '{%author%}Author: {author}' + LineEnding +
-    '{%bible%}Bible Reference: {bible}' + LineEnding +
-    '{%ccli-songnumber%}CCLI song number: {ccli-songnumber} | License Number: {ccli-licensenumber}';
+  strDefaultMetaTemplate = '{{#if author}}Author: {{author}}{{/if}}' + LineEnding +
+    '{{#if bible}}Bible Reference: {{bible}}{{/if}}' + LineEnding +
+    '{{#if ccli_song_number}}CCLI song number: {{ccli_song_number}} | License Number: {{ccli_license_number}}{{/if}}';
   strNoBackgroundImageSelected = 'You need to select a background image first.';
 
 implementation
 
 uses
-  SongSelection;
+  SongSelection, MetaTemplate;
 
   {$R *.lfm}
 
@@ -196,8 +196,7 @@ begin
   slidelistcur := 0;
   DummySongFile := LoadResourceFileIntoStringList('AMAZING GRACE');
   ExampleSong := TSong.Create;
-  ExampleSong.MetaDict.Add('title', 'Amazing Grace');
-  ExampleSong.importSongFromStringList(DummySongFile);
+  ExampleSong.importSongFromStringList(DummySongFile, 'Amazing Grace');
   DummySongFile.Destroy;
   SlideList := TSlideList.Create(True);
   PictureDir := GetDefaultPictureDir;
@@ -206,11 +205,10 @@ end;
 
 procedure TfrmSettings.FormDestroy(Sender: TObject);
 begin
-  PresentationPreviewCanvas.Destroy;
-  ExampleSong.Destroy;
-  SlideList.Destroy;
-
-  SettingsFile.Destroy;
+  FreeAndNil(PresentationPreviewCanvas);
+  FreeAndNil(ExampleSong);
+  FreeAndNil(SlideList);
+  FreeAndNil(SettingsFile);
 end;
 
 procedure TfrmSettings.FormShow(Sender: TObject);
@@ -225,6 +223,7 @@ end;
 
 procedure TfrmSettings.gbPresentationClick(Sender: TObject);
 begin
+  FreeAndNil(PresentationPreviewCanvas);
   PresentationPreviewCanvas := TPresentationCanvasHandler.Create;
 end;
 
@@ -384,13 +383,12 @@ end;
 
 procedure TfrmSettings.loadSettings();
 var
-  str: String;
   Padding: TPadding;
 begin
   edtRepoPath.Text := settingsFile.ReadString('Config', 'Repo-Path', getRepoDir());
   cbEmptyFrame.Checked := settingsFile.ReadBool('Config', 'empty-Frame', True);
   cbBlackScreenOnEmpty.Checked := settingsFile.ReadBool('Config', 'BlackScreenOnEmpty', False);
-  cbFadeTransition.Checked := settingsFile.ReadBool('Config', 'FadeTransition', False);
+  cbFadeTransition.Checked := settingsFile.ReadBool('Config', 'FadeTransition', True);
   seFadeDuration.Value := settingsFile.ReadInteger('Config', 'FadeDurationMs', 150);
   seFadeDuration.Enabled := cbFadeTransition.Checked;
   textColorDialog.Color := StringToColor(settingsFile.ReadString('Config',
@@ -403,8 +401,7 @@ begin
     settingsFile.ReadBool('Config', 'MetaDataFirstSlide', False);
   cbMetaDataLastSlide.Checked :=
     settingsFile.ReadBool('Config', 'MetaDataLastSlide', False);
-  str := settingsFile.ReadString('Config', 'MetaDataSyntax', strDefaultMetaTemplate);
-  memoMetaData.Lines.Text := StringReplace(str, '</br>', LineEnding, [rfReplaceAll]);
+  memoMetaData.Lines.Text := LoadMetaTemplate(settingsFile, strDefaultMetaTemplate);
   CFontDialog.SelectedFont.Name := settingsFile.ReadString('Config', 'Font-Name', 'default');
   CFontDialog.SelectedFont.Size := settingsFile.ReadInteger('Config', 'Font-Size', 42);
   CFontDialog.SelectedFont.Style := StrToStyle(settingsFile.ReadString('Config',
@@ -437,7 +434,16 @@ begin
 end;
 
 procedure TfrmSettings.memoMetaDataChange(Sender: TObject);
+var
+  ErrorMessage: String;
 begin
+  { No meta data is shown at all as long as the template has an error, so make it visible }
+  if ExampleSong.IsValidMetaTemplate(memoMetaData.Lines.Text, ErrorMessage) then
+    memoMetaData.Font.Color := clDefault
+  else
+    memoMetaData.Font.Color := clRed;
+  memoMetaData.Hint := ErrorMessage;
+  memoMetaData.ShowHint := ErrorMessage <> '';
   ReloadSlideAndPresentationCanvas;
 end;
 
@@ -500,7 +506,6 @@ end;
 
 procedure TfrmSettings.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
 var
-  str: String;
   Padding: TPadding;
 begin
   CanClose := False;
@@ -526,8 +531,7 @@ begin
       settingsFile.WriteBool('Config', 'TitleSlide', cbMetaTitleSlide.Checked);
       settingsFile.WriteBool('Config', 'MetaDataFirstSlide', cbMetaDataFirstSlide.Checked);
       settingsFile.WriteBool('Config', 'MetaDataLastSlide', cbMetaDataLastSlide.Checked);
-      str := StringReplace(memoMetaData.Lines.Text, LineEnding, '</br>', [rfReplaceAll]);
-      settingsFile.WriteString('Config', 'MetaDataSyntax', str);
+      SaveMetaTemplate(settingsFile, memoMetaData.Lines.Text);
       settingsFile.WriteString('Config', 'BackgroundPicture-Path',
         BgPictureDialog.FileName);
 

@@ -91,13 +91,13 @@ msgstr "Увеличить яркость на "
 
 #: settings.strdefaultmetatemplate
 msgid ""
-"{%author%}Author: {author}\n"
-"{%bible%}Bible Reference: {bible}\n"
-"{%ccli-songnumber%}CCLI song number: {ccli-songnumber} | License Number: {ccli-licensenumber}"
+"{{#if author}}Author: {{author}}{{/if}}\n"
+"{{#if bible}}Bible Reference: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}CCLI song number: {{ccli_song_number}} | License Number: {{ccli_license_number}}{{/if}}"
 msgstr ""
-"{%author%}Автор: {author}\n"
-"{%bible%}Ссылка на Библию: {bible}\n"
-"{%ccli-songnumber%}Номер песни CCLI: {ccli-songnumber} | Номер лицензии: {ccli-licensenumber}"
+"{{#if author}}Автор: {{author}}{{/if}}\n"
+"{{#if bible}}Ссылка на Библию: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}Номер песни CCLI: {{ccli_song_number}} | Номер лицензии: {{ccli_license_number}}{{/if}}"
 
 #: settings.strerrorcaption
 msgctxt "settings.strerrorcaption"
@@ -208,7 +208,9 @@ msgid "Hint"
 msgstr "Подсказка"
 
 #: songselection.strpptxgenjs
-msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs[](https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
+#, fuzzy
+#| msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs[](https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
+msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs (https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
 msgstr "Cantara использует JavaScript-движок вашего браузера по умолчанию и открытую библиотеку PptxGenJS[](https://gitbrent.github.io/PptxGenJS/) для создания файла pptx. После нажатия OK браузер откроется и предложит место для сохранения файла после успешной генерации. Интернет-соединение не требуется, и никакие данные не передаются третьим лицам (кроме вашего браузера). Чтобы продолжить — нажмите OK (сообщение больше не появится). Чтобы отменить — нажмите Отмена."
 
 #: songselection.strsongisempty
@@ -564,17 +566,9 @@ msgctxt "tfrmsettings.caption"
 msgid "Settings"
 msgstr "Настройки"
 
-#: tfrmsettings.cbblackscreenonempty.caption
-msgid "Show black screen when slide is empty"
-msgstr "Показывать чёрный экран, если слайд пустой"
-
 #: tfrmsettings.cbemptyframe.caption
 msgid "Empty slide between songs"
 msgstr "Пустой слайд между песнями"
-
-#: tfrmsettings.cbfadetransition.caption
-msgid "Fade transition between slides"
-msgstr "Плавный переход между слайдами"
 
 #: tfrmsettings.cbmetadatafirstslide.caption
 msgid "at first slide"
@@ -615,10 +609,6 @@ msgstr "Путь к репозиторию песен:"
 #: tfrmsettings.lblalignment.caption
 msgid "Alignment: "
 msgstr "Выравнивание: "
-
-#: tfrmsettings.lblfadems.caption
-msgid "ms"
-msgstr "мс"
 
 #: tfrmsettings.lblimagebrightness.caption
 msgid "Change Image Transparency:"
@@ -791,10 +781,6 @@ msgstr "Поиск…"
 msgid "Information about the Program"
 msgstr "Информация о программе"
 
-#: tfrmsongs.itemeditsongstyle.caption
-msgid "Edit song style..."
-msgstr "Редактировать стиль песни…"
-
 #: tfrmsongs.itemend.caption
 msgctxt "tfrmsongs.itemend.caption"
 msgid "Close"
@@ -896,78 +882,6 @@ msgstr "Статус SongTeX"
 msgid "Save Song List"
 msgstr "Сохранить список песен"
 
-#: tfrmsongstyle.btnbrowsebgimage.caption
-msgid "Browse..."
-msgstr "Обзор…"
-
-#: tfrmsongstyle.btncancel.caption
-msgid "Cancel"
-msgstr "Отмена"
-
-#: tfrmsongstyle.btnfont.caption
-msgid "Select font..."
-msgstr "Выбрать шрифт…"
-
-#: tfrmsongstyle.btnok.caption
-msgid "OK"
-msgstr "OK"
-
-#: tfrmsongstyle.btnreset.caption
-msgid "Reset to global default"
-msgstr "Сбросить к глобальным настройкам"
-
-#: tfrmsongstyle.caption
-msgid "Song Style Override"
-msgstr "Переопределение стиля песни"
-
-#: tfrmsongstyle.cbshowbgimage.caption
-msgid "Show background image"
-msgstr "Показывать фоновое изображение"
-
-#: tfrmsongstyle.cbusecustomstyle.caption
-msgid "Use custom style for this song"
-msgstr "Использовать собственный стиль для этой песни"
-
-#: tfrmsongstyle.gbalign.caption
-msgid "Horizontal Alignment"
-msgstr "Горизонтальное выравнивание"
-
-#: tfrmsongstyle.gbbackground.caption
-msgid "Background"
-msgstr "Фон"
-
-#: tfrmsongstyle.gbfont.caption
-msgid "Font && Text Colour"
-msgstr "Шрифт и цвет текста"
-
-#: tfrmsongstyle.gbpreview.caption
-msgid "Preview"
-msgstr "Предпросмотр"
-
-#: tfrmsongstyle.lblalignlabel.caption
-msgid "Alignment:"
-msgstr "Выравнивание:"
-
-#: tfrmsongstyle.lblbgcolorlabel.caption
-msgid "Background colour:"
-msgstr "Цвет фона:"
-
-#: tfrmsongstyle.lblbgimagelabel.caption
-msgid "Path:"
-msgstr "Путь:"
-
-#: tfrmsongstyle.lblfontpreview.caption
-msgid "Arial, 24 pt"
-msgstr "Arial, 24 pt"
-
-#: tfrmsongstyle.lbltextcolorlabel.caption
-msgid "Text colour:"
-msgstr "Цвет текста:"
-
-#: tfrmsongstyle.lbltransparency.caption
-msgid "Transparency (%):"
-msgstr "Прозрачность (%):"
-
 #: tfrmwelcome.btnaddexamplesong.caption
 msgid "Add \"Amazing Grace\" as an example"
 msgstr "Добавить «Amazing Grace» как пример"
@@ -1065,3 +979,4 @@ msgstr "Выбранная папка успешно может использо
 #: welcome.strnosongrepoyet
 msgid "Please select a song repository path before you leave the assistent. Cantara can not work without it."
 msgstr "Пожалуйста, выберите путь к репозиторию песен перед выходом из помощника. Без него Cantara не сможет работать."
+

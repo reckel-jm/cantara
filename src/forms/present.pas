@@ -56,10 +56,12 @@ type
     SlideList: TSlideList;
     cur: Integer; //The current Index of the String List which is shown
     FullScreen: Boolean;
+    BlackScreenActive: Boolean;
     PresentationCanvas: TPresentationCanvasHandler;
     SlideBitmap: TBGRABitmap;
     procedure GoPrevious;
     procedure GoNext;
+    procedure ToggleBlack;
     procedure Refresh;
     procedure ShowFirst;
   end;
@@ -81,6 +83,7 @@ const
     (VK_LEFT, VK_UP, VK_MEDIA_PREV_TRACK, VK_BROWSER_BACK, VK_PRIOR);
   ToggleFullscreenKeys: array[0..1] of Word = (VK_F11, VK_F5);
   EscapeKeys: array of Word = (VK_Escape);
+  BlackKeys: array[0..1] of Word = (VK_B, VK_OEM_PERIOD);
 
 var
   frmPresent: TfrmPresent;
@@ -105,28 +108,108 @@ end;
 
 procedure TfrmPresent.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
-  if key In GoRightKeys then
+  if key In BlackKeys then ToggleBlack
+  else if BlackScreenActive then
+  begin
+    // Any navigation key also exits black screen
+    if key In GoRightKeys then GoNext
+    else if key In GoLeftKeys then GoPrevious
+    else if key In ToggleFullscreenKeys then SwitchFullscreen()
+    else if key In EscapeKeys then self.Hide;
+  end
+  else if key In GoRightKeys then
     GoNext
   else if key In GoLeftKeys then GoPrevious
   else if key In ToggleFullscreenKeys then SwitchFullscreen()
   else if key In EscapeKeys then self.Hide;
 end;
 
+{ Navigating (keys, console buttons, click on the presentation) always ends the
+  black screen. Redraws (resize, full screen) keep it, see showItem. }
 procedure TfrmPresent.GoNext;
+var
+  WasBlack: Boolean;
 begin
+  if not Assigned(SlideList) then Exit;
+  WasBlack := BlackScreenActive;
+  BlackScreenActive := False;
   if (cur < self.SlideList.Count - 1) then
   begin
     Inc(cur);
     ShowItem(cur);
-  end;
+  end
+  else if WasBlack then
+    ShowItem(cur); // at the end: restore the current slide
 end;
 
 procedure TfrmPresent.GoPrevious;
+var
+  WasBlack: Boolean;
 begin
+  if not Assigned(SlideList) then Exit;
+  WasBlack := BlackScreenActive;
+  BlackScreenActive := False;
   if (cur > 0) then
   begin
     Dec(cur);
     ShowItem(cur);
+  end
+  else if WasBlack then
+    ShowItem(cur); // at the beginning: restore the current slide
+end;
+
+procedure TfrmPresent.ToggleBlack;
+var
+  BlackBitmap: TBGRABitmap;
+  CanFade: Boolean;
+begin
+  if BlackScreenActive then
+  begin
+    // Restore the current slide
+    BlackScreenActive := False;
+    ShowItem(cur);
+  end
+  else
+  begin
+    // Go to black
+    BlackScreenActive := True;
+
+    // If a fade is already running, snap to its target first
+    if FadeTimer.Enabled then
+    begin
+      FadeTimer.Enabled := False;
+      FadeStep := 0;
+      FadePreviousBitmap.SetSize(FadeNextBitmap.Width, FadeNextBitmap.Height);
+      FadePreviousBitmap.Assign(FadeNextBitmap);
+    end;
+
+    CanFade := PresentationCanvas.PresentationStyleSettings.FadeTransition
+               and (FadePreviousBitmap.Width = Self.Width)
+               and (FadePreviousBitmap.Height = Self.Height)
+               and (Self.Width > 0) and (Self.Height > 0);
+
+    BlackBitmap := TBGRABitmap.Create(Self.Width, Self.Height, clBlack);
+    try
+      if CanFade then
+      begin
+        FadeNextBitmap.SetSize(Self.Width, Self.Height);
+        FadeBlendBitmap.SetSize(Self.Width, Self.Height);
+        FadeNextBitmap.Assign(BlackBitmap);
+        FadeTimer.Interval := Max(1,
+          PresentationCanvas.PresentationStyleSettings.FadeDurationMs div FADE_STEPS);
+        FadeTimer.Enabled := True;
+      end
+      else
+      begin
+        BlackBitmap.InvalidateBitmap;
+        ImageShower.Picture.Bitmap.Assign(BlackBitmap.Bitmap);
+        FadePreviousBitmap.SetSize(Self.Width, Self.Height);
+        FadePreviousBitmap.Assign(BlackBitmap);
+        ConnectedController.ReloadPresentationImage;
+      end;
+    finally
+      BlackBitmap.Free;
+    end;
   end;
 end;
 
@@ -170,6 +253,7 @@ begin
   BeforeWindowState := Self.WindowState;
 
   ActiveMonitor := Screen.MonitorFromWindow(Self.Handle);
+  ActiveMonitorIndex := 0;
 
   for i := 0 to Screen.MonitorCount -1 do
   begin
@@ -219,6 +303,19 @@ procedure TfrmPresent.showItem(index: Integer);
 var
   CanFade: Boolean;
 begin
+  { The slide list may be empty (or not available) e.g. when the form gets
+    resized or shown before a presentation has been loaded. }
+  if (not Assigned(SlideList)) or (index < 0) or (index >= SlideList.Count) then
+    Exit;
+  { While the black screen is active (e.g. after a resize or toggling the full
+    screen mode), we must not show the slide again. We only remember the position. }
+  if BlackScreenActive then
+  begin
+    cur := index;
+    BlackScreenActive := False;
+    ToggleBlack;
+    Exit;
+  end;
   // If a fade is already running, snap to its target and use that as the new baseline
   if FadeTimer.Enabled then
   begin
@@ -263,6 +360,7 @@ procedure TfrmPresent.FormCreate(Sender: TObject);
 begin
   cur := 0;
   FullScreen := False;
+  BlackScreenActive := False;
   self.WindowState := wsMaximized;
   PresentationCanvas := TPresentationCanvasHandler.Create;
   self.SlideList := TSlideLIst.Create(True);
@@ -281,17 +379,23 @@ end;
 
 procedure TfrmPresent.FormDestroy(Sender: TObject);
 begin
-  if FadeTimer.Enabled then FadeTimer.Enabled := False;
-  SlideList.Destroy;
-  PresentationCanvas.Destroy;
-  FadePreviousBitmap.Free;
-  FadeNextBitmap.Free;
-  FadeBlendBitmap.Free;
+  if Assigned(FadeTimer) and FadeTimer.Enabled then FadeTimer.Enabled := False;
+  FreeAndNil(SlideList);
+  FreeAndNil(PresentationCanvas);
+  FreeAndNil(FadePreviousBitmap);
+  FreeAndNil(FadeNextBitmap);
+  FreeAndNil(FadeBlendBitmap);
 end;
 
 procedure TfrmPresent.FormHide(Sender: TObject);
 begin
-  if FadeTimer.Enabled then
+  // FormHide also fires during form destruction (when inherited Destroy tears
+  // down the window handle).  At that point FormDestroy has already freed
+  // PresentationCanvas, SlideList, etc., so touching them would crash.
+  if csDestroying in ComponentState then Exit;
+
+  BlackScreenActive := False;
+  if Assigned(FadeTimer) and FadeTimer.Enabled then
   begin
     FadeTimer.Enabled := False;
     FadeStep := 0;
@@ -313,7 +417,7 @@ begin
     SwitchFullScreen(False);
     frmSongs.UpdateControls;
   end;
-  if (Assigned(SlideList)) And (self.Owner = frmSongs) then SlideList.Free;
+  if (Assigned(SlideList)) And (self.Owner = frmSongs) then FreeAndNil(SlideList);
 end;
 
 procedure TfrmPresent.SwitchFullScreen;
@@ -409,6 +513,8 @@ end;
 
 function TfrmPresent.getCurrentSong: lyrics.TSong;
 begin
+  if (not Assigned(SlideList)) or (cur < 0) or (cur >= SlideList.Count) then
+    Exit(nil);
   Result := SlideList.Items[cur].Song;
 end;
 

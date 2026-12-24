@@ -1,6 +1,6 @@
 #define MyAppName "Cantara"
 #define MyAppOutputName "cantara"
-#define MyAppVersion "2.7.0"
+#define MyAppVersion "2.7.1"
 #define MyAppPublisher "Jan Martin Reckel"
 #define MyAppURL "https://cantara.app"
 #define MyAppExeName "cantara.exe"
@@ -17,7 +17,7 @@ SolidCompression=yes
 CompressionThreads=2
 ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
-OutputBaseFilename={#MyAppOutputName}{#MyAppVersion}{#MyInstallerSuffix}
+OutputBaseFilename={#MyAppOutputName}-{#MyAppVersion}{#MyInstallerSuffix}
 LicenseFile=innosetup_license_file.txt
 
 [Languages]
@@ -29,6 +29,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"
 
 [Files]
 Source: "{#ReleaseDir}cantara.exe"; DestDir: "{app}"; DestName: "{#MyAppExeName}"; Flags: ignoreversion;
+; Reads the song files, has to be next to the program
+Source: "{#ReleaseDir}cantara_songlib.dll"; DestDir: "{app}"; Flags: ignoreversion;
 ; This line handles all .mo files and creates the subfolders automatically
 Source: "{#ReleaseDir}languages\*.mo"; DestDir: "{app}\languages"; Flags: ignoreversion recursesubdirs
 Source: "{#ReleaseDir}Cantara.ico"; DestDir: "{app}"; DestName: "Cantara.ico"; Flags: ignoreversion;

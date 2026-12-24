@@ -38,6 +38,7 @@ type
     btnClear: TButton;
     btnDown: TButton;
     btnQuitPresentation: TButton;
+    btnToggleBlack: TButton;
     btnRemove: TButton;
     btnGoLeft: TButton;
     btnGoRight: TButton;
@@ -95,6 +96,7 @@ type
     procedure btnGoLeftClick(Sender: TObject);
     procedure btnGoRightClick(Sender: TObject);
     procedure btnQuitPresentationClick(Sender: TObject);
+    procedure btnToggleBlackClick(Sender: TObject);
     procedure btnRemoveClick(Sender: TObject);
     procedure btnSettingsClick(Sender: TObject);
     procedure btnStartPresentationClick(Sender: TObject);
@@ -265,6 +267,25 @@ begin
   inherited;
 end;
 
+{ Returns the bare file name of a file name read from an imported file (SongTeX
+  or JSON selection). Directory parts (also foreign path delimiters) are removed,
+  so that the import can not write files outside of the song repository.
+  Returns '' if the file name is not usable. }
+function SanitizeImportedFileName(const AFileName: String): String;
+var
+  i: Integer;
+begin
+  Result := AFileName;
+  for i := Length(Result) downto 1 do
+    if Result[i] in ['/', '\', ':'] then
+    begin
+      Result := Copy(Result, i + 1, Length(Result));
+      Break;
+    end;
+  Result := Trim(Result);
+  if (Result = '.') or (Result = '..') then Result := '';
+end;
+
 { TfrmSongs }
 
 procedure TfrmSongs.loadRepo(repoPath: String);
@@ -276,7 +297,11 @@ var
   song: TRepoFile;
   FindAllFilesSearchResult: TStringList;
   Pathlist: Array of String;
+  { Repo files which are still referenced (selection or song editor) }
+  RetainedSongs: TFPList;
+  NewRepoFile: TRepoFile;
 begin
+  RetainedSongs := TFPList.Create;
   { Delete everything in repo if there is something.
     Here we need to be careful and check that the song has not been selected already.
     If the song is selected already, we won't free the TRepoFile-Object to avoid nil pointer exceptions.
@@ -290,16 +315,22 @@ begin
          (TRepoFile(lbxSSelected.Items.Objects[i]).FilePath = song.FilePath) then
         SongInList := True;
     end;
-    if not SongInList then song.Free;
+    { Songs which are opened in the song editor must not be freed either }
+    if (not SongInList) and Assigned(frmSongEdit) and
+      frmSongEdit.RepoFileIsInUse(song) then
+      SongInList := True;
+    if not SongInList then song.Free
+    else RetainedSongs.Add(song);
   end;
 
   SetLength(repo, 0);
+  { The list box must always be cleared: its objects point to the TRepoFile
+    instances which have just been freed. }
+  lbxSRepo.Clear;
   FindAllFilesSearchResult := FindAllFiles(repoPath, '*.txt;*.song;*.ccli', True);
 
   if FindAllFilesSearchResult.Count > 0 then
   begin
-    lbxSRepo.Clear;
-    setlength(repo, 0);
     for SongPath in FindAllFilesSearchResult do
     begin
       { Check whether song is in archive -> then ignore it and don't import it }
@@ -310,8 +341,23 @@ begin
       songName := ExtractFileNameOnly(SongPath);
       setlength(repo, length(repo) + 1);
 
+      { Reuse the object of a song which is still referenced by the selection or
+        the song editor. Otherwise the selection would point to objects which are
+        no longer part of the repo (e.g. "Open in editor" could not find the song
+        anymore after the editor has been closed once). }
+      NewRepoFile := nil;
+      for i := 0 to RetainedSongs.Count - 1 do
+        if TRepoFile(RetainedSongs[i]).FilePath = SongPath then
+        begin
+          NewRepoFile := TRepoFile(RetainedSongs[i]);
+          RetainedSongs.Delete(i);
+          Break;
+        end;
+      if NewRepoFile = nil then
+        NewRepoFile := TRepoFile.Create;
+
       { Fill the record array with the data }
-      repo[(length(repo) - 1)] := TRepoFile.Create;
+      repo[(length(repo) - 1)] := NewRepoFile;
       repo[(length(repo) - 1)].Name := songName;
       repo[(length(repo) - 1)].FileName := ExtractFileName(SongPath);
       repo[(length(repo) - 1)].FilePath := SongPath;
@@ -322,6 +368,13 @@ begin
   end;
 
   FindAllFilesSearchResult.Free;
+  { Only the list is freed: the remaining objects are still referenced }
+  RetainedSongs.Free;
+
+  { The song editor keeps its own copy of the repo array and object pointers in
+    its song list. They have to be refreshed, else they point to freed objects. }
+  if Assigned(frmSongEdit) then
+    frmSongEdit.loadRepo(repo);
 end;
 
 procedure TfrmSongs.itemAboutClick(Sender: TObject);
@@ -462,6 +515,8 @@ begin
   if lbxSSelected.Count > 0 then
   begin
     CreateSongListDataAndLoadItIntoSlideList(FormImageExport.SlideList);
+    PresentationModels.DestroyPresentationStyleSettings(
+      FormImageExport.PresentationCanvas.PresentationStyleSettings);
     FormImageExport.PresentationCanvas.PresentationStyleSettings :=
       frmSettings.ExportPresentationStyleSettings;
     FormImageExport.PresentationCanvas.SlideSettings :=
@@ -570,7 +625,7 @@ begin
   else if ExtractFileExt(FilePath) = '.csswc' then
   begin
     { This is really depreciated and should not be used anymore... }
-    lbxSselected.Items.LoadFromFile(OpenDialog.FileName);
+    lbxSselected.Items.LoadFromFile(FilePath);
   end
   else
     Exit;
@@ -641,7 +696,10 @@ begin
     frmSongEdit.loadRepo(repo);
     for i := 0 to frmSongEdit.lsSongs.Count - 1 do
     begin
-      if TRepoFile(frmSongEdit.lsSongs.Items.Objects[i]) = repoFile then
+      { Compare the file paths as well: the selection may hold an object which is
+        not identical with the one in the repo }
+      if (TRepoFile(frmSongEdit.lsSongs.Items.Objects[i]) = repoFile) or
+        (TRepoFile(frmSongEdit.lsSongs.Items.Objects[i]).FilePath = repoFile.FilePath) then
       begin
         frmSongEdit.lsSongs.ItemIndex := i;
         Break;
@@ -788,14 +846,17 @@ var
   DropPosition, StartPosition: Integer;
   DropPoint: TPoint;
 begin
-  If lbxSSelected.Count <= 0 then Exit;
   If Source = nil then Exit;
   If Sender = nil then Exit;
+  if ProgramMode <> ModeSelection then Exit;
   try
-    if lbxSRepo.ItemIndex < 0 then Exit;
-    if (Source Is TListBox) And ((Source As TListBox).Name = 'lbxSRepo') then
-      lbxSSelected.Items.AddObject(lbxSRepo.Items.Strings[lbxSRepo.ItemIndex], lbxSRepo.Items.Objects[lbxSRepo.ItemIndex])
-    else if (Source Is TListBox) And ((Source As TListBox).Name = 'lbxSselected') then
+    if Source = lbxSRepo then
+    begin
+      { Dropping a song from the repository works also on an empty selection }
+      if lbxSRepo.ItemIndex < 0 then Exit;
+      lbxSSelected.Items.AddObject(lbxSRepo.Items.Strings[lbxSRepo.ItemIndex], lbxSRepo.Items.Objects[lbxSRepo.ItemIndex]);
+    end
+    else if Source = lbxSSelected then
     begin
       DropPoint.X := X;
       DropPoint.Y := Y;
@@ -871,16 +932,13 @@ procedure TfrmSongs.FormDestroy(Sender: TObject);
 var
   i: Integer;
 begin
-  // Distroy all Song Data
+  // Destroy all Song Data
   for i := 0 to length(repo) - 1 do
     repo[i].Free;
-  try
-     LoadedSongList.Destroy;
-  finally
-  end;
+  FreeAndNil(LoadedSongList);
   for i := 0 to FCustomSongStyles.Count - 1 do
     FCustomSongStyles.Objects[i].Free;
-  FCustomSongStyles.Free;
+  FreeAndNil(FCustomSongStyles);
 end;
 
 procedure TfrmSongs.FormDropFiles(Sender: TObject; const FileNames: array of String);
@@ -937,6 +995,11 @@ begin
   frmPresent.Hide;
 end;
 
+procedure TfrmSongs.btnToggleBlackClick(Sender: TObject);
+begin
+  frmPresent.ToggleBlack;
+end;
+
 procedure TfrmSongs.btnRemoveClick(Sender: TObject);
 begin
   if lbxSSelected.ItemIndex > -1 then
@@ -962,6 +1025,9 @@ begin
     if frmPresent.SlideList.Count <= 0 then Exit;
     frmSongs.FormResize(frmSongs);
     // Take the settings from the Settings Form
+    // Free the old Font owned by the canvas before replacing with a new style.
+    PresentationModels.DestroyPresentationStyleSettings(
+      frmPresent.PresentationCanvas.PresentationStyleSettings);
     frmPresent.PresentationCanvas.PresentationStyleSettings :=
       frmSettings.ExportPresentationStyleSettings;
     frmPresent.PresentationCanvas.SlideSettings := frmSettings.ExportSlideSettings();
@@ -1079,20 +1145,40 @@ begin
   SongList := LoadedSongList;
   SongList.Clear;
 
-  for i := 0 to lbxSSelected.Count - 1 do
+  { Songs which can not be presented are removed from the selection: the
+    presentation console maps the selection to the slides by position. }
+  for i := lbxSSelected.Count - 1 downto 0 do
   begin
-    if lbxSSelected.Items.Objects[i] = nil then Continue;
+    if lbxSSelected.Items.Objects[i] = nil then
+    begin
+      lbxSSelected.Items.Delete(i);
+      Continue;
+    end;
     Song := lyrics.TSong.Create;
     //Get Song Name
     songname := TRepoFile(lbxSSelected.Items.Objects[i]).Name;
     // Lade Songfile abhängig von der Erweiterung!
     completefilename := TRepoFile(lbxSSelected.Items.Objects[i]).FilePath;
-    Song.importSongfile(completefilename);
+    { The file may have been renamed, archived or deleted in the meantime }
+    try
+      Song.importSongfile(completefilename);
+    except
+      Application.MessageBox(PChar(StringReplace(StrCanNotOpenSong,
+        '{songname}', songname, [rfReplaceAll])), PChar(StrError), MB_OK + MB_ICONERROR);
+      Song.Free;
+      lbxSSelected.Items.Delete(i);
+      Continue;
+    end;
     if Song.IsEmpty then
+    begin
       Application.MessageBox(PChar(StringReplace(StrSongIsEmpty,
-        '{songname}', songname, [rfReplaceAll])), PChar(StrError), MB_OK + MB_ICONERROR)
+        '{songname}', songname, [rfReplaceAll])), PChar(StrError), MB_OK + MB_ICONERROR);
+      Song.Free;
+      lbxSSelected.Items.Delete(i);
+    end
     else
-      Songlist.Add(song);
+      { We iterate backwards, so the song is inserted at the beginning }
+      Songlist.Insert(0, song);
   end;
 end;
 
@@ -1106,12 +1192,12 @@ var
   NewFont: TFont;
   k, SlidesAddedBefore: Integer;
 begin
+  if not Assigned(ASlideList) then Exit;
+  { Remove the slides of a previous run (e.g. a former image export) }
+  ASlideList.Clear;
   if Self.ProgramMode = ModeSelection then
   begin
     CreateSongListData;
-    if not Assigned(ASlideList) then
-      ASlideList := TSlideList.Create(True);
-    ASlideList.Clear;
     if LoadedSongList.Count <= 0 then Exit; // Prevent loading an empty Presentation
   end;
 
@@ -1211,7 +1297,8 @@ var
   DisplayedText: String;
 begin
   Edge := False;
-  if Index > SlideTextListBox.Count then Exit;
+  if (Index < 0) or (Index >= SlideTextListBox.Count) or
+    (Index >= frmPresent.SlideList.Count) then Exit;
 
   ABitmap := TBgraBitmap.Create(ARect.Width, ARect.Height, clAppWorkspace);
 
@@ -1560,17 +1647,24 @@ var
 begin
   TextFileHandler := TTextFileHandler.Create;
   songtexfile := TSongTeXFile.Create;
-  for i := 0 to lbxSselected.Count - 1 do
-  begin
-    song := FindSong(lbxSSelected.Items.Strings[i]);
-    songtexfile.AddFile(song);
+  try
+    for i := 0 to lbxSselected.Count - 1 do
+    begin
+      song := TRepoFile(lbxSSelected.Items.Objects[i]);
+      if song = nil then
+        song := FindSong(lbxSSelected.Items.Strings[i]);
+      if song = nil then Continue;
+      songtexfile.AddFile(song);
+    end;
+    songtexFileName := FilePath;
+    if ExtractFileExt(Filepath) <> '.songtex' then
+      songtexFileName := songtexFileName + '.songtex';
+    TextFile := songtexfile.Text;
+    TextFileHandler.SaveTextFile(TextFile, FilePath, '.songtex');
+  finally
+    songtexfile.Free;
+    TextFileHandler.Free;
   end;
-  songtexFileName := FilePath;
-  if ExtractFileExt(Filepath) <> '.songtex' then
-    songtexFileName := songtexFileName + '.songtex';
-  TextFile := songtexfile.Text;
-  TextFileHandler.SaveTextFile(TextFile, FilePath, '.songtex');
-  TextFileHandler.Destroy;
 end;
 
 function TfrmSongs.FindSong(songname: String): TRepoFile;
@@ -1602,6 +1696,14 @@ begin
   NextFileName := SongTeXFile.HasNextSongfile;
   while (NextFileName <> '') do
   begin
+    { The file name comes from an untrusted file: only use the bare file name so
+      that nothing can be written outside of the song repository. }
+    NextFileName := SanitizeImportedFileName(NextFileName);
+    if NextFileName = '' then
+    begin
+      NextFileName := SongTexFile.HasNextSongfile;
+      Continue;
+    end;
     // Check whether file with the same name exists in the repository
     if FileExists(RepoPath + PathDelim + NextFileName) then
     begin
@@ -1670,8 +1772,11 @@ begin
   try
     for i := 0 to lbxSSelected.Count - 1 do
     begin
-      SongFile := FindSong(lbxSSelected.Items.Strings[i]);
-      if SongFile = nil then Continue;
+      SongFile := TRepoFile(lbxSSelected.Items.Objects[i]);
+      if SongFile = nil then
+        SongFile := FindSong(lbxSSelected.Items.Strings[i]);
+      { Skip songs which have been archived or deleted in the meantime }
+      if (SongFile = nil) or (not FileExists(SongFile.FilePath)) then Continue;
       HasStyle := GetCustomStyleForSong(SongFile.FilePath, Style);
       try
         JSONFile.AddSong(SongFile.FilePath, SongFile.FileName, HasStyle, Style);
@@ -1705,7 +1810,10 @@ begin
 
     for i := 0 to High(JSONFile.Songs) do
     begin
-      FinalFileName := JSONFile.Songs[i].FileName;
+      { The file name comes from an untrusted file: only use the bare file name so
+        that nothing can be written outside of the song repository. }
+      FinalFileName := SanitizeImportedFileName(JSONFile.Songs[i].FileName);
+      if FinalFileName = '' then Continue;
       FullPath := RepoPath + PathDelim + FinalFileName;
 
       { --- Song file: check repo and save if needed --- }
@@ -1769,10 +1877,12 @@ begin
       begin
         // Save background image to repo dir if data is present
         BgPath := '';
-        if JSONFile.Songs[i].BackgroundImageData <> '' then
+        if (JSONFile.Songs[i].BackgroundImageData <> '') and
+          (SanitizeImportedFileName(
+            JSONFile.Songs[i].Style.BackgroundImageFilename) <> '') then
         begin
           BgPath := RepoPath + PathDelim +
-            JSONFile.Songs[i].Style.BackgroundImageFilename;
+            SanitizeImportedFileName(JSONFile.Songs[i].Style.BackgroundImageFilename);
           if not FileExists(BgPath) then
           begin
             FS := TFileStream.Create(BgPath, fmCreate);
@@ -1788,7 +1898,12 @@ begin
         Style := JSONFile.SongStyleToPresSettings(i);
         try
           Style.BackgroundImageFilePath := BgPath;
-          SetCustomStyleForSong(FullPath, Style);
+          { The style is looked up by the file path of the repository entry,
+            which may differ in its notation from FullPath. }
+          if Assigned(SongRepoFile) then
+            SetCustomStyleForSong(SongRepoFile.FilePath, Style)
+          else
+            SetCustomStyleForSong(FullPath, Style);
         finally
           DestroyPresentationStyleSettings(Style);
         end;
