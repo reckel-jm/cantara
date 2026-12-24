@@ -104,7 +104,8 @@ case "$LAZARUS_ARCHIVE" in
     *.zip) unzip -q "$WORK/$LAZARUS_ARCHIVE" -d "$PREFIX" ;;
     *)     tar -xzf "$WORK/$LAZARUS_ARCHIVE" -C "$PREFIX" ;;
 esac
-"$MAKE" -C "$PREFIX/lazarus" lazbuild "${MAKE_ARGS[@]}"
+# The Bash 3.2 of macOS treats an empty array as unbound without this notation.
+"$MAKE" -C "$PREFIX/lazarus" lazbuild ${MAKE_ARGS[@]+"${MAKE_ARGS[@]}"}
 export PATH="$PREFIX/lazarus:$PATH"
 echo "Built lazbuild $(lazbuild --version | tail -1)"
 
@@ -115,8 +116,13 @@ lazbuild --lazarusdir="$PREFIX/lazarus" --compiler="$COMPILER" \
     "$PREFIX/lazarus/components/lazutils/lazutils.lpk"
 
 if [ -n "${GITHUB_PATH:-}" ]; then
-    echo "$FPC_BIN" >> "$GITHUB_PATH"
-    echo "$PREFIX/lazarus" >> "$GITHUB_PATH"
+    for directory in "$FPC_BIN" "$PREFIX/lazarus"; do
+        # The other steps run in PowerShell, which does not know paths like /d/a.
+        if command -v cygpath > /dev/null; then
+            directory="$(cygpath -w "$directory")"
+        fi
+        echo "$directory" >> "$GITHUB_PATH"
+    done
 fi
 
 echo
