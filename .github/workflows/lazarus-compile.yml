@@ -11,9 +11,8 @@ jobs:
     runs-on: ${{ matrix.operating-system }}
     strategy:
       matrix:
-        # FPC's legacy installer is incompatible with macOS 26, and libqt6pas requires an older Qt.
-        operating-system: [windows-latest, ubuntu-24.04, macos-15]
-        lazarus-versions: [stable]
+        # FPC's legacy installer is incompatible with macOS 26.
+        operating-system: [windows-latest, ubuntu-26.04, macos-15]
     
     steps:
     - name: Checkout Source Code
@@ -31,13 +30,12 @@ jobs:
           echo "REL_VER=latest" >> $GITHUB_ENV
         fi
 
-    - name: Install Lazarus
-      uses: gcarreno/setup-lazarus@v3.4.1
-      with:
-        lazarus-version: ${{ matrix.lazarus-versions }}
-        with-cache: false
+    # Installs FPC 3.2.4 and Lazarus 4.8, the same versions as the Snap uses.
+    - name: Install FPC and Lazarus
+      shell: bash
+      run: ./install-fpc-lazarus.sh "$RUNNER_TEMP/fpc-lazarus"
 
-    # The macOS runner is an ARM machine, but Lazarus is installed for x86_64 there.
+    # The macOS runner is an ARM machine, but Cantara is built for x86_64 there.
     - name: Build the cantara-songlib
       shell: bash
       run: |
@@ -48,7 +46,7 @@ jobs:
         esac
 
     - name: Build and run the Lazarus test suite (Linux)
-      if: ${{ matrix.operating-system == 'ubuntu-24.04' }}
+      if: ${{ matrix.operating-system == 'ubuntu-26.04' }}
       run: |
         lazbuild -B src/fpccantaraclitest.lpi
         cd src
@@ -75,15 +73,21 @@ jobs:
       if: ${{ matrix.operating-system == 'windows-latest' }}
       run: lazbuild -B src/bgrabitmap/bgrabitmap/bgrabitmappack.lpk; lazbuild -B src/metadarkstyle/metadarkstyle.lpk; lazbuild -B src/Cantara.lpi
 
-    - name: Install libqt6pas (Ubuntu)
-      if: ${{ matrix.operating-system == 'ubuntu-24.04' }}
+    # Built from the sources of the installed Lazarus, so that the bindings match
+    # its LCL. The packages of Ubuntu are older, the prebuilt ones need Ubuntu 24.04.
+    - name: Build libqt6pas (Ubuntu)
+      if: ${{ matrix.operating-system == 'ubuntu-26.04' }}
       run: |
-        wget https://github.com/davidbannon/libqt6pas/releases/download/v6.2.7/libqt6pas6-dev_6.2.7-1_amd64.deb
-        wget https://github.com/davidbannon/libqt6pas/releases/download/v6.2.7/libqt6pas6_6.2.7-1_amd64.deb
-        sudo apt install ./libqt6pas6_6.2.7-1_amd64.deb ./libqt6pas6-dev_6.2.7-1_amd64.deb
+        sudo apt-get update
+        sudo apt-get install -y qt6-base-dev qmake6 gettext
+        cd "$RUNNER_TEMP/fpc-lazarus/lazarus/lcl/interfaces/qt6/cbindings"
+        qmake6
+        make -j"$(nproc)"
+        sudo make install
+        sudo ldconfig
 
     - name: Build the Linux Application
-      if: ${{ matrix.operating-system == 'ubuntu-24.04' }}
+      if: ${{ matrix.operating-system == 'ubuntu-26.04' }}
       run: make
 
     - name: Build the MacOS Application
@@ -93,13 +97,13 @@ jobs:
     # --- PACKAGING WITH DYNAMIC NAMES ---
 
     - name: Zip Linux Binaries
-      if: ${{ matrix.operating-system == 'ubuntu-24.04' }}
+      if: ${{ matrix.operating-system == 'ubuntu-26.04' }}
       run: zip -r cantara-${{ env.REL_VER }}-linux-x64.zip cantara src/languages src/Cantara.ico app.cantara.Cantara.desktop app.cantara.Cantara.png COPYING
 
     - name: Create DEB/RPM Packages
-      if: ${{ matrix.operating-system == 'ubuntu-24.04' }}
+      if: ${{ matrix.operating-system == 'ubuntu-26.04' }}
       run: |
-        sudo apt-get install ruby ruby-dev rubygems build-essential && sudo gem install --no-document fpm
+        sudo apt-get install -y ruby ruby-dev build-essential && sudo gem install --no-document fpm
         mkdir -p pkg/usr/local/bin
         cp cantara pkg/usr/local/bin
         # Use the tag name for fpm versioning, or a valid version for non-release builds
@@ -125,7 +129,7 @@ jobs:
 
     # --- Artefact Upload ---
     - name: Upload Linux Artifacts
-      if: ${{ matrix.operating-system == 'ubuntu-24.04' }}
+      if: ${{ matrix.operating-system == 'ubuntu-26.04' }}
       uses: actions/upload-artifact@v4
       with:
         name: cantara-${{ env.REL_VER }}-linux
