@@ -54,6 +54,9 @@ function SonglibSlides(Song: TSonglibSong; const SettingsJSON: String): String;
 function SonglibRenderMeta(Song: TSonglibSong; const Template: String): String;
 { The song as the content of a .song file }
 function SonglibToSongFormat(Song: TSonglibSong): String;
+{ Everything the library knows about a song (parts, languages, notes...) as JSON. Fails
+  if the content of the file is not a valid song. }
+function SonglibToJSON(Song: TSonglibSong): String;
 { Converts the meta data syntax which was used until Cantara 2.7 to Handlebars }
 function SonglibConvertMetaSyntax(const Source: String): String;
 
@@ -86,6 +89,7 @@ function cantara_song_slides(Song: Pointer; Settings: PChar; Error: PPChar): PCh
 function cantara_song_render_meta(Song: Pointer; Template: PChar; Error: PPChar): PChar;
   SONGLIB_EXTERNAL;
 function cantara_song_to_classic(Song: Pointer): PChar; SONGLIB_EXTERNAL;
+function cantara_song_to_json(Song: Pointer; Error: PPChar): PChar; SONGLIB_EXTERNAL;
 function cantara_convert_meta_syntax(Source: PChar): PChar; SONGLIB_EXTERNAL;
 
 { The library speaks UTF-8 on every platform }
@@ -180,6 +184,16 @@ begin
   Content := cantara_song_to_classic(Song);
   if Content = nil then RaiseError(nil);
   Result := TakeString(Content);
+end;
+
+function SonglibToJSON(Song: TSonglibSong): String;
+var
+  Error: PChar = nil;
+  JSON: PChar;
+begin
+  JSON := cantara_song_to_json(Song, @Error);
+  if JSON = nil then RaiseError(Error);
+  Result := TakeString(JSON);
 end;
 
 function SonglibConvertMetaSyntax(const Source: String): String;

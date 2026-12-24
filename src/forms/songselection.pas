@@ -222,6 +222,8 @@ type
 
     procedure AskToReloadRepo;
     function FindSong(songname: String): TRepoFile;
+    { Finds a song by its file name. The same song may exist in several formats. }
+    function FindSongFile(FileName: String): TRepoFile;
   end;
 
 var
@@ -327,7 +329,7 @@ begin
   { The list box must always be cleared: its objects point to the TRepoFile
     instances which have just been freed. }
   lbxSRepo.Clear;
-  FindAllFilesSearchResult := FindAllFiles(repoPath, '*.txt;*.song;*.ccli', True);
+  FindAllFilesSearchResult := FindAllFiles(repoPath, SongFileMask, True);
 
   if FindAllFilesSearchResult.Count > 0 then
   begin
@@ -338,7 +340,7 @@ begin
       if (Length(Pathlist) > 2) and ((Pathlist[Length(Pathlist)-2]) = 'archive') then
          Continue;
 
-      songName := ExtractFileNameOnly(SongPath);
+      songName := ExtractSongName(SongPath);
       setlength(repo, length(repo) + 1);
 
       { Reuse the object of a song which is still referenced by the selection or
@@ -361,7 +363,7 @@ begin
       repo[(length(repo) - 1)].Name := songName;
       repo[(length(repo) - 1)].FileName := ExtractFileName(SongPath);
       repo[(length(repo) - 1)].FilePath := SongPath;
-      repo[(length(repo) - 1)].FileExtension := ExtractFileExt(SongPath);
+      repo[(length(repo) - 1)].FileExtension := ExtractSongFileExt(SongPath);
 
       lbxSRepo.Items.AddObject(songName, repo[(length(repo) - 1)]);
     end;
@@ -1681,6 +1683,15 @@ begin
   Exit(nil);
 end;
 
+function TfrmSongs.FindSongFile(FileName: String): TRepoFile;
+var
+  Song: TRepoFile;
+begin
+  for Song In repo do
+    if Song.FileName = FileName then Exit(Song);
+  Result := nil;
+end;
+
 function TfrmSongs.ImportSongTeXFileAsSelection(FilePath: String): Boolean;
 var
   SongTexFile: TSongTeXFile;
@@ -1709,24 +1720,22 @@ begin
     begin
       // Check whether files are equal
       RepoFileStrings := TStringList.Create;
-      RepoFileStrings.LoadFromFile(RepoPath + PathDelim + NextFileName);
+      RepoFileStrings.Text := ReadTextFile(RepoPath + PathDelim + NextFileName);
       if RepoFileStrings.Equals(SongTeXFile.NextSongFile) then
       begin
         // File exists and is identical — use the existing repo entry
         if SongTexFile.SongTeXIsSelection then
         begin
-          SongName := Copy(NextFileName, 1,
-            Length(NextFileName) - Length(ExtractFileExt(NextFileName)));
-          SongRepoFile := FindSong(SongName);
+          SongName := ExtractSongName(NextFileName);
+          SongRepoFile := FindSongFile(NextFileName);
           lbxSSelected.Items.AddObject(SongName, SongRepoFile);
         end;
       end
       else // The song is available but not equal
       begin
         // We save the song under an imported flag and add it
-        songExtension := ExtractFileExt(NextFileName);
-        SongName := Copy(NextFileName, 1, Length(NextFileName) -
-          Length(ExtractFileExt(NextFileName)));
+        songExtension := ExtractSongFileExt(NextFileName);
+        SongName := ExtractSongName(NextFileName);
         DateTimeToString(DateTimeStr, 'yyyy-mm-dd', Now);
         SongName := SongName + ' [' + DateTimeStr + ']';
         SongTeXFile.NextSongFile.SaveToFile(RepoPath + PathDelim +
@@ -1735,7 +1744,7 @@ begin
         ItemReloadSongListClick(nil);
         if SongTexFile.SongTeXIsSelection then
         begin
-          SongRepoFile := FindSong(SongName);
+          SongRepoFile := FindSongFile(SongName + SongExtension);
           lbxSSelected.Items.AddObject(SongName, SongRepoFile);
         end;
       end;
@@ -1744,13 +1753,12 @@ begin
     else // The file does not exist yet, then we import the file and add it
     begin
       SongTeXFile.NextSongFile.SaveToFile(RepoPath + PathDelim + NextFileName);
-      SongName := Copy(NextFileName, 1, Length(NextFileName) - Length(
-        ExtractFileExt(NextFileName)));
+      SongName := ExtractSongName(NextFileName);
       // Reload repo before adding to selection so FindSong can locate the new file
       ItemReloadSongListClick(nil);
       if SongTexFile.SongTeXIsSelection then
       begin
-        SongRepoFile := FindSong(SongName);
+        SongRepoFile := FindSongFile(NextFileName);
         lbxSSelected.Items.AddObject(SongName, SongRepoFile);
       end;
     end;
@@ -1822,14 +1830,13 @@ begin
         ExistingContent := TStringList.Create;
         NewContentSL    := TStringList.Create;
         try
-          ExistingContent.LoadFromFile(FullPath);
-          NewContentSL.Text := JSONFile.Songs[i].FileContent;
+          ExistingContent.Text := ReadTextFile(FullPath);
+          NewContentSL.Text := DecodeText(JSONFile.Songs[i].FileContent);
           if not ExistingContent.Equals(NewContentSL) then
           begin
             // Different content — save under a [YYYY-MM-DD] suffix
-            SongExt      := ExtractFileExt(FinalFileName);
-            SongNameBase := Copy(FinalFileName, 1,
-              Length(FinalFileName) - Length(SongExt));
+            SongExt      := ExtractSongFileExt(FinalFileName);
+            SongNameBase := ExtractSongName(FinalFileName);
             DateTimeToString(DateTimeStr, 'yyyy-mm-dd', Now);
             FinalFileName := SongNameBase + ' [' + DateTimeStr + ']' + SongExt;
             FullPath := RepoPath + PathDelim + FinalFileName;
@@ -1867,9 +1874,8 @@ begin
       // FindSong returns the TRepoFile from the repo array (populated by
       // loadRepo/ItemReloadSongListClick). AddObject is essential — bare
       // Items.Add leaves a nil object pointer that crashes CreateSongListData.
-      SongNameBase := Copy(FinalFileName, 1,
-        Length(FinalFileName) - Length(ExtractFileExt(FinalFileName)));
-      SongRepoFile := FindSong(SongNameBase);
+      SongNameBase := ExtractSongName(FinalFileName);
+      SongRepoFile := FindSongFile(FinalFileName);
       lbxSSelected.Items.AddObject(SongNameBase, SongRepoFile);
 
       { --- Custom style: restore if present --- }

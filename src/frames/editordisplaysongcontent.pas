@@ -71,7 +71,7 @@ const
 implementation
 
 uses
-  songeditor;
+  songeditor, textfilehandler;
 
 function CodePointToUTF8(const ACodePoint: Cardinal): UTF8String;
 begin
@@ -288,7 +288,7 @@ begin
   self.openFilePath := repoFile.FilePath;
   FLoading := True;
   try
-    memoCode.Lines.LoadFromFile(self.openFilePath, TEncoding.UTF8);
+    memoCode.Lines.Text := ReadTextFile(self.openFilePath);
   finally
     FLoading := False;
   end;
@@ -328,7 +328,7 @@ var
 begin
   changedoldstate := hasChanged;
   // remember whether there are unsaved changes before the renaming
-  FileExtension := ExtractFileExt(openFilePath);
+  FileExtension := ExtractSongFileExt(openFilePath);
   newName := Trim(newName);
   { Keep the file in its folder (songs may be located in sub folders) }
   newFilePath := ExtractFilePath(openFilePath) + newName + FileExtension;

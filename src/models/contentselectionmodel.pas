@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, FGL, FileUtil,
-  PresentationModels;
+  PresentationModels, Lyrics;
 
 type
   TContentType = (NotAssigned, Song, Bible, Slide);
@@ -18,7 +18,6 @@ type
   TContentFile = class(TObject)
   private
     fIsValid: Boolean;
-    fFileEnding: String;
     fFilePath: String;
     procedure CheckValidity;
     procedure AssignContentType;
@@ -81,8 +80,6 @@ type
     destructor Destroy; override;
   end;
 
-const ALLOWED_FILEENDINGS:String = '*.song;*.ccli;*.txt';
-
 implementation
 
 { TContentFile }
@@ -100,8 +97,7 @@ end;
 
 procedure TContentFile.AssignContentType;
 begin
-  if (Self.fFileEnding = '.song') or (Self.fFileEnding = '.ccli')
-  or (Self.fFileEnding = '.txt') then
+  if IsSongFile(Self.fFilePath) then
   begin
     Self.ContentType:=TContentType.Song;
   end;
@@ -110,9 +106,7 @@ end;
 procedure TContentFile.SetFilePath(AFilePath: String);
 begin
   Self.fFilePath:=AFilePath;
-  Self.fFileEnding:=ExtractFileExt(AFilePath);
-  Self.DisplayName:=ExtractFileName(Self.fFilePath);
-  Self.DisplayName:=StringReplace(Self.DisplayName, Self.fFileEnding, '', [rfReplaceAll]);
+  Self.DisplayName:=ExtractSongName(AFilePath);
 end;
 
 constructor TContentFile.Create(AFilePath: String);
@@ -166,7 +160,7 @@ var SearchResultFilePaths: TStringList;
 begin
   Self.fRepositoryFiles.Clear;
   SearchResultFilePaths := TStringList.Create;
-  FindAllFiles(SearchResultFilePaths, RepositoryPath, ALLOWED_FILEENDINGS, True);
+  FindAllFiles(SearchResultFilePaths, RepositoryPath, SongFileMask, True);
   Self.ImportFilesFromPath(SearchResultFilePaths);
   SearchResultFilePaths.Destroy;
 end;
