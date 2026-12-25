@@ -9,7 +9,7 @@ uses
   Buttons, ComCtrls, Spin, INIfiles, LCLTranslator, DefaultTranslator, ExtDlgs,
   LCLINTF, LCLType, ExtCtrls, ActnList, Present, Lyrics, Slides,
   ResourceHandling, PresentationCanvas, settingspadding, loadimagethread,
-  PresentationModels, CantaraFontDialog, settingshandler;
+  PresentationModels, CantaraFontDialog, settingshandler, CantaraStandardDialogs;
 
 type
 
@@ -237,7 +237,7 @@ end;
 
 procedure TfrmSettings.btnSelectDirClick(Sender: TObject);
 begin
-  if SelectDirectoryDialog.Execute then
+  if ExecuteCantaraDirectoryDialog(SelectDirectoryDialog) then
   begin
     edtRepoPath.Text := SelectDirectoryDialog.FileName;
     {$IF defined(CONTAINER)}

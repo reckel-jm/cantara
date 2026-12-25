@@ -25,6 +25,8 @@ apps:
     desktop: cantara.desktop
     extensions: [ "kde-neon-6" ]
     plugs:
+      - home               # access to the song repository
+      - removable-media    # has to be connected by the user
       - desktop
       - desktop-legacy
       - opengl
