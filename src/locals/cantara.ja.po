@@ -570,6 +570,14 @@ msgstr "設定"
 msgid "Empty slide between songs"
 msgstr "曲の間に空のスライド"
 
+#: tfrmsettings.cbfadetransition.caption
+msgid "Fade transition between slides"
+msgstr "スライド間のフェード遷移"
+
+#: tfrmsettings.cbhidecursorinpresentation.caption
+msgid "Hide mouse cursor in presentation mode"
+msgstr "プレゼンテーションモードでマウスカーソルを非表示にする"
+
 #: tfrmsettings.cbmetadatafirstslide.caption
 msgid "at first slide"
 msgstr "最初のスライドで"
@@ -753,6 +761,10 @@ msgstr "設定…"
 msgctxt "tfrmsongs.btnstartpresentation.caption"
 msgid "Presentation..."
 msgstr "プレゼンテーション…"
+
+#: tfrmsongs.btntoggleblack.caption
+msgid "■"
+msgstr ""
 
 #: tfrmsongs.btnup.caption
 msgid "🠕"

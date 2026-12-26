@@ -570,6 +570,14 @@ msgstr "Pengaturan"
 msgid "Empty slide between songs"
 msgstr "Slide kosong di antara lagu"
 
+#: tfrmsettings.cbfadetransition.caption
+msgid "Fade transition between slides"
+msgstr "Transisi pudar antar slide"
+
+#: tfrmsettings.cbhidecursorinpresentation.caption
+msgid "Hide mouse cursor in presentation mode"
+msgstr "Sembunyikan kursor mouse dalam mode presentasi"
+
 #: tfrmsettings.cbmetadatafirstslide.caption
 msgid "at first slide"
 msgstr "pada slide pertama"
@@ -753,6 +761,10 @@ msgstr "Pengaturan…"
 msgctxt "tfrmsongs.btnstartpresentation.caption"
 msgid "Presentation..."
 msgstr "Presentasi…"
+
+#: tfrmsongs.btntoggleblack.caption
+msgid "■"
+msgstr ""
 
 #: tfrmsongs.btnup.caption
 msgid "🠕"

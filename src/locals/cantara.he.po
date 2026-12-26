@@ -570,6 +570,14 @@ msgstr "הגדרות"
 msgid "Empty slide between songs"
 msgstr "שקופית ריקה בין שירים"
 
+#: tfrmsettings.cbfadetransition.caption
+msgid "Fade transition between slides"
+msgstr "מעבר התפוגגות בין שקופיות"
+
+#: tfrmsettings.cbhidecursorinpresentation.caption
+msgid "Hide mouse cursor in presentation mode"
+msgstr "הסתר את סמן העכבר במצב מצגת"
+
 #: tfrmsettings.cbmetadatafirstslide.caption
 msgid "at first slide"
 msgstr "בשקופית הראשונה"
@@ -753,6 +761,10 @@ msgstr "הגדרות…"
 msgctxt "tfrmsongs.btnstartpresentation.caption"
 msgid "Presentation..."
 msgstr "מצגת…"
+
+#: tfrmsongs.btntoggleblack.caption
+msgid "■"
+msgstr ""
 
 #: tfrmsongs.btnup.caption
 msgid "🠕"

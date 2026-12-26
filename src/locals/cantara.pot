@@ -535,6 +535,14 @@ msgstr ""
 msgid "Empty slide between songs"
 msgstr ""
 
+#: tfrmsettings.cbfadetransition.caption
+msgid "Fade transition between slides"
+msgstr ""
+
+#: tfrmsettings.cbhidecursorinpresentation.caption
+msgid "Hide mouse cursor in presentation mode"
+msgstr ""
+
 #: tfrmsettings.cbmetadatafirstslide.caption
 msgid "at first slide"
 msgstr ""
@@ -717,6 +725,10 @@ msgstr ""
 #: tfrmsongs.btnstartpresentation.caption
 msgctxt "tfrmsongs.btnstartpresentation.caption"
 msgid "Presentation..."
+msgstr ""
+
+#: tfrmsongs.btntoggleblack.caption
+msgid "■"
 msgstr ""
 
 #: tfrmsongs.btnup.caption
@@ -934,3 +946,6 @@ msgstr ""
 msgid "Please select a song repository path before you leave the assistent. Cantara can not work without it."
 msgstr ""
 
+#: cantarastandarddialogs.strdirectorynotaccessible
+msgid "Cantara can not access the directory \"{directory}\". Please check the permissions or select another directory."
+msgstr ""

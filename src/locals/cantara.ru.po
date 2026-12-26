@@ -570,6 +570,14 @@ msgstr "Настройки"
 msgid "Empty slide between songs"
 msgstr "Пустой слайд между песнями"
 
+#: tfrmsettings.cbfadetransition.caption
+msgid "Fade transition between slides"
+msgstr "Плавный переход между слайдами"
+
+#: tfrmsettings.cbhidecursorinpresentation.caption
+msgid "Hide mouse cursor in presentation mode"
+msgstr "Скрыть курсор мыши в режиме презентации"
+
 #: tfrmsettings.cbmetadatafirstslide.caption
 msgid "at first slide"
 msgstr "на первом слайде"
@@ -753,6 +761,10 @@ msgstr "Настройки…"
 msgctxt "tfrmsongs.btnstartpresentation.caption"
 msgid "Presentation..."
 msgstr "Презентация…"
+
+#: tfrmsongs.btntoggleblack.caption
+msgid "■"
+msgstr ""
 
 #: tfrmsongs.btnup.caption
 msgid "🠕"

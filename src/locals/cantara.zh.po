@@ -2,7 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-02-21 09:00+0100Last-Translator: Jan Martin Reckel <jm.reckel@t-online.de>\n"
+"PO-Revision-Date: 2026-02-21 09:00+0100\n"
+"Last-Translator: Jan Martin Reckel <jm.reckel@t-online.de>\n"
 "Language-Team: \n"
 "Language: zh_TW\n"
 "MIME-Version: 1.0\n"
@@ -569,6 +570,14 @@ msgstr "設定"
 msgid "Empty slide between songs"
 msgstr "歌曲間插入空白投影片"
 
+#: tfrmsettings.cbfadetransition.caption
+msgid "Fade transition between slides"
+msgstr "投影片間淡入淡出轉場"
+
+#: tfrmsettings.cbhidecursorinpresentation.caption
+msgid "Hide mouse cursor in presentation mode"
+msgstr "在演示模式下隐藏鼠标光标"
+
 #: tfrmsettings.cbmetadatafirstslide.caption
 msgid "at first slide"
 msgstr "在第一張投影片"
@@ -752,6 +761,10 @@ msgstr "設定..."
 msgctxt "tfrmsongs.btnstartpresentation.caption"
 msgid "Presentation..."
 msgstr "投影片..."
+
+#: tfrmsongs.btntoggleblack.caption
+msgid "■"
+msgstr ""
 
 #: tfrmsongs.btnup.caption
 msgid "🠕"

@@ -570,6 +570,14 @@ msgstr "Налаштування"
 msgid "Empty slide between songs"
 msgstr "Порожній слайд між піснями"
 
+#: tfrmsettings.cbfadetransition.caption
+msgid "Fade transition between slides"
+msgstr "Плавний перехід між слайдами"
+
+#: tfrmsettings.cbhidecursorinpresentation.caption
+msgid "Hide mouse cursor in presentation mode"
+msgstr "Приховати курсор миші в режимі презентації"
+
 #: tfrmsettings.cbmetadatafirstslide.caption
 msgid "at first slide"
 msgstr "на першому слайді"
@@ -753,6 +761,10 @@ msgstr "Налаштування…"
 msgctxt "tfrmsongs.btnstartpresentation.caption"
 msgid "Presentation..."
 msgstr "Презентація…"
+
+#: tfrmsongs.btntoggleblack.caption
+msgid "■"
+msgstr ""
 
 #: tfrmsongs.btnup.caption
 msgid "🠕"

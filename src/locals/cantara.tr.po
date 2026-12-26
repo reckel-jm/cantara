@@ -570,6 +570,14 @@ msgstr "Ayarlar"
 msgid "Empty slide between songs"
 msgstr "Şarkılar arasında boş slayt"
 
+#: tfrmsettings.cbfadetransition.caption
+msgid "Fade transition between slides"
+msgstr "Slaytlar arasında soluklaşma geçişi"
+
+#: tfrmsettings.cbhidecursorinpresentation.caption
+msgid "Hide mouse cursor in presentation mode"
+msgstr "Sunum modunda fare imlecini gizle"
+
 #: tfrmsettings.cbmetadatafirstslide.caption
 msgid "at first slide"
 msgstr "ilk slaytta"
@@ -753,6 +761,10 @@ msgstr "Ayarlar…"
 msgctxt "tfrmsongs.btnstartpresentation.caption"
 msgid "Presentation..."
 msgstr "Sunum…"
+
+#: tfrmsongs.btntoggleblack.caption
+msgid "■"
+msgstr ""
 
 #: tfrmsongs.btnup.caption
 msgid "🠕"

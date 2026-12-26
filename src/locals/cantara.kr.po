@@ -570,6 +570,14 @@ msgstr "설정"
 msgid "Empty slide between songs"
 msgstr "곡 사이에 빈 슬라이드"
 
+#: tfrmsettings.cbfadetransition.caption
+msgid "Fade transition between slides"
+msgstr "슬라이드 간 페이드 전환"
+
+#: tfrmsettings.cbhidecursorinpresentation.caption
+msgid "Hide mouse cursor in presentation mode"
+msgstr "프레젠테이션 모드에서 마우스 커서 숨기기"
+
 #: tfrmsettings.cbmetadatafirstslide.caption
 msgid "at first slide"
 msgstr "첫 슬라이드에"
@@ -753,6 +761,10 @@ msgstr "설정…"
 msgctxt "tfrmsongs.btnstartpresentation.caption"
 msgid "Presentation..."
 msgstr "프레젠테이션…"
+
+#: tfrmsongs.btntoggleblack.caption
+msgid "■"
+msgstr ""
 
 #: tfrmsongs.btnup.caption
 msgid "🠕"

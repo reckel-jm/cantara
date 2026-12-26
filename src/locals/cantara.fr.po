@@ -570,6 +570,14 @@ msgstr "Paramètres"
 msgid "Empty slide between songs"
 msgstr "Diapositive vide entre les chansons"
 
+#: tfrmsettings.cbfadetransition.caption
+msgid "Fade transition between slides"
+msgstr "Transition en fondu entre les diapositives"
+
+#: tfrmsettings.cbhidecursorinpresentation.caption
+msgid "Hide mouse cursor in presentation mode"
+msgstr "Masquer le curseur de la souris en mode présentation"
+
 #: tfrmsettings.cbmetadatafirstslide.caption
 msgid "at first slide"
 msgstr "sur la première diapositive"
@@ -753,6 +761,10 @@ msgstr "Paramètres…"
 msgctxt "tfrmsongs.btnstartpresentation.caption"
 msgid "Presentation..."
 msgstr "Présentation…"
+
+#: tfrmsongs.btntoggleblack.caption
+msgid "■"
+msgstr ""
 
 #: tfrmsongs.btnup.caption
 msgid "🠕"

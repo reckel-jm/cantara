@@ -570,6 +570,14 @@ msgstr "تنظیمات"
 msgid "Empty slide between songs"
 msgstr "اسلاید خالی بین آهنگ‌ها"
 
+#: tfrmsettings.cbfadetransition.caption
+msgid "Fade transition between slides"
+msgstr "انتقال محو بین اسلایدها"
+
+#: tfrmsettings.cbhidecursorinpresentation.caption
+msgid "Hide mouse cursor in presentation mode"
+msgstr "مخفی کردن نشانگر ماوس در حالت ارائه"
+
 #: tfrmsettings.cbmetadatafirstslide.caption
 msgid "at first slide"
 msgstr "در اسلاید اول"
@@ -753,6 +761,10 @@ msgstr "تنظیمات…"
 msgctxt "tfrmsongs.btnstartpresentation.caption"
 msgid "Presentation..."
 msgstr "ارائه…"
+
+#: tfrmsongs.btntoggleblack.caption
+msgid "■"
+msgstr ""
 
 #: tfrmsongs.btnup.caption
 msgid "🠕"

@@ -570,6 +570,14 @@ msgstr "Cài đặt"
 msgid "Empty slide between songs"
 msgstr "Slide trống giữa các bài hát"
 
+#: tfrmsettings.cbfadetransition.caption
+msgid "Fade transition between slides"
+msgstr "Hiệu ứng mờ dần giữa các slide"
+
+#: tfrmsettings.cbhidecursorinpresentation.caption
+msgid "Hide mouse cursor in presentation mode"
+msgstr "Ẩn con trỏ chuột trong chế độ trình chiếu"
+
 #: tfrmsettings.cbmetadatafirstslide.caption
 msgid "at first slide"
 msgstr "ở slide đầu tiên"
@@ -753,6 +761,10 @@ msgstr "Cài đặt…"
 msgctxt "tfrmsongs.btnstartpresentation.caption"
 msgid "Presentation..."
 msgstr "Trình chiếu…"
+
+#: tfrmsongs.btntoggleblack.caption
+msgid "■"
+msgstr ""
 
 #: tfrmsongs.btnup.caption
 msgid "🠕"

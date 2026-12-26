@@ -570,6 +570,14 @@ msgstr "Einstellungen"
 msgid "Empty slide between songs"
 msgstr "Leerfolie zwischen den Liedern einfügen"
 
+#: tfrmsettings.cbfadetransition.caption
+msgid "Fade transition between slides"
+msgstr "Übergangszeit zwischen den Folien"
+
+#: tfrmsettings.cbhidecursorinpresentation.caption
+msgid "Hide mouse cursor in presentation mode"
+msgstr "Mauszeiger im Präsentationsmodus verstecken"
+
 #: tfrmsettings.cbmetadatafirstslide.caption
 msgid "at first slide"
 msgstr "bei der ersten Folie"
@@ -754,6 +762,10 @@ msgstr "Einstellungen..."
 msgctxt "tfrmsongs.btnstartpresentation.caption"
 msgid "Presentation..."
 msgstr "Präsentation..."
+
+#: tfrmsongs.btntoggleblack.caption
+msgid "■"
+msgstr ""
 
 #: tfrmsongs.btnup.caption
 msgid "🠕"
@@ -984,3 +996,6 @@ msgstr "Das ausgewählte Verzeichnis kann erfolgreich als Liederverzeichnis genu
 msgid "Please select a song repository path before you leave the assistent. Cantara can not work without it."
 msgstr "Bitte wählen Sie einen Pfad für das Liederverzeichnis aus, bevor Sie den Assistenten verlassen. Ohne diesen kann Cantara nicht arbeiten."
 
+#: cantarastandarddialogs.strdirectorynotaccessible
+msgid "Cantara can not access the directory \"{directory}\". Please check the permissions or select another directory."
+msgstr "Cantara kann nicht auf den Ordner „{directory}“ zugreifen. Bitte prüfen Sie die Berechtigungen oder wählen Sie einen anderen Ordner aus."
