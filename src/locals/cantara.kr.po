@@ -208,10 +208,8 @@ msgid "Hint"
 msgstr "힌트"
 
 #: songselection.strpptxgenjs
-#, fuzzy
-#| msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs[](https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
 msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs (https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
-msgstr "Cantara는 pptx 파일을 생성하기 위해 로컬 기본 웹 브라우저의 JavaScript 엔진과 오픈소스 JavaScript 라이브러리 PptxGenJS[](https://gitbrent.github.io/PptxGenJS/)를 사용합니다. 따라서 “확인”을 누르면 브라우저가 열리고 생성이 완료되면 pptx 파일을 저장할 위치를 묻습니다. 이 과정에서 인터넷 연결이 필요 없으며, 브라우저를 통한 데이터 공유도 없습니다. 계속하려면 “확인”을 누르세요(다음부터 이 메시지는 나타나지 않습니다). 취소하려면 “취소”를 누르세요."
+msgstr "Cantara는 pptx 파일을 생성하기 위해 로컬 기본 웹 브라우저의 JavaScript 엔진과 오픈소스 JavaScript 라이브러리 PptxGenJS (https://gitbrent.github.io/PptxGenJS/)를 사용합니다. 따라서 “확인”을 누르면 브라우저가 열리고 생성이 완료되면 pptx 파일을 저장할 위치를 묻습니다. 이 과정에서 인터넷 연결이 필요 없으며, 브라우저를 통한 데이터 공유도 없습니다. 계속하려면 “확인”을 누르세요(다음부터 이 메시지는 나타나지 않습니다). 취소하려면 “취소”를 누르세요."
 
 #: songselection.strsongisempty
 msgid "The song {songname} is empty. It will not be added."
@@ -526,7 +524,6 @@ msgid "Open image file"
 msgstr "이미지 파일 열기"
 
 #: tfrmsettings.bgpicturefiledialog.title
-#, fuzzy
 msgctxt "tfrmsettings.bgpicturefiledialog.title"
 msgid "Open image file"
 msgstr "이미지 파일 열기"
@@ -764,7 +761,7 @@ msgstr "프레젠테이션…"
 
 #: tfrmsongs.btntoggleblack.caption
 msgid "■"
-msgstr ""
+msgstr "■"
 
 #: tfrmsongs.btnup.caption
 msgid "🠕"
@@ -775,8 +772,6 @@ msgid "Close File"
 msgstr "파일 닫기"
 
 #: tfrmsongs.caption
-#, fuzzy
-#| msgid "Song Selection (Cantara)"
 msgctxt "tfrmsongs.caption"
 msgid "Cantara"
 msgstr "Cantara"
@@ -992,3 +987,94 @@ msgstr "선택한 폴더를 곡 저장소로 성공적으로 사용할 수 있�
 msgid "Please select a song repository path before you leave the assistent. Cantara can not work without it."
 msgstr "도우미를 종료하기 전에 곡 저장소 경로를 선택하세요. 이 경로 없이는 Cantara가 작동하지 않습니다."
 
+#: tfrmsongstyle.caption
+msgid "Song Style Override"
+msgstr "곡 스타일 재정의"
+
+#: tfrmsongstyle.cbusecustomstyle.caption
+msgid "Use custom style for this song"
+msgstr "이 곡에 사용자 지정 스타일 사용"
+
+#: tfrmsongstyle.gbfont.caption
+msgid "Font && Text Colour"
+msgstr "글꼴 및 텍스트 색상"
+
+#: tfrmsongstyle.btnfont.caption
+msgid "Select font..."
+msgstr "글꼴 선택…"
+
+#: tfrmsongstyle.lblfontpreview.caption
+msgid "Arial, 24 pt"
+msgstr "Arial, 24 pt"
+
+#: tfrmsongstyle.lbltextcolorlabel.caption
+msgid "Text colour:"
+msgstr "텍스트 색상:"
+
+#: tfrmsongstyle.gbbackground.caption
+msgid "Background"
+msgstr "배경"
+
+#: tfrmsongstyle.lblbgcolorlabel.caption
+msgid "Background colour:"
+msgstr "배경 색상:"
+
+#: tfrmsongstyle.cbshowbgimage.caption
+msgid "Show background image"
+msgstr "배경 이미지 표시"
+
+#: tfrmsongstyle.lblbgimagelabel.caption
+msgid "Path:"
+msgstr "경로:"
+
+#: tfrmsongstyle.btnbrowsebgimage.caption
+msgid "Browse..."
+msgstr "찾아보기…"
+
+#: tfrmsongstyle.lbltransparency.caption
+msgid "Transparency (%):"
+msgstr "투명도 (%):"
+
+#: tfrmsongstyle.gbalign.caption
+msgid "Horizontal Alignment"
+msgstr "수평 정렬"
+
+#: tfrmsongstyle.lblalignlabel.caption
+msgid "Alignment:"
+msgstr "정렬:"
+
+#: tfrmsongstyle.gbpreview.caption
+msgid "Preview"
+msgstr "미리보기"
+
+#: tfrmsongstyle.btnreset.caption
+msgid "Reset to global default"
+msgstr "전역 기본값으로 재설정"
+
+#: tfrmsongstyle.btnok.caption
+msgid "OK"
+msgstr "확인"
+
+#: tfrmsongstyle.btncancel.caption
+msgid "Cancel"
+msgstr "취소"
+
+#: tfrmsongs.itemeditsongstyle.caption
+msgid "Edit song style..."
+msgstr "곡 스타일 편집…"
+
+#: tfrmsettings.cbblackscreenonempty.caption
+msgid "Show black screen when slide is empty"
+msgstr "슬라이드가 비었을 때 검은 화면 표시"
+
+#: tfrmsettings.lblfadems.caption
+msgid "ms"
+msgstr "ms"
+
+#: tthirdpartylibrariesform.caption
+msgid "Third Party Libraries"
+msgstr "타사 라이브러리"
+
+#: cantarastandarddialogs.strdirectorynotaccessible
+msgid "Cantara can not access the directory \"{directory}\". Please check the permissions or select another directory."
+msgstr "Cantara가 \"{directory}\" 폴더에 접근할 수 없습니다. 권한을 확인하거나 다른 폴더를 선택하세요."

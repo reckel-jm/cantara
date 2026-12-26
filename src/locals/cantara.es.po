@@ -208,10 +208,8 @@ msgid "Hint"
 msgstr "Aviso"
 
 #: songselection.strpptxgenjs
-#, fuzzy
-#| msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs[](https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
 msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs (https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
-msgstr "Cantara está utilizando el motor JavaScript de su navegador web predeterminado y la biblioteca JavaScript de código abierto PptxGenJS[](https://gitbrent.github.io/PptxGenJS/) para generar el archivo pptx. Por lo tanto, después de presionar Aceptar, su navegador web se abrirá y le pedirá un lugar para guardar el archivo pptx cuando la generación se haya completado con éxito. Durante este proceso, no se necesita conexión a Internet y no se comparten datos con nadie más aparte de su navegador. Si desea continuar, presione Aceptar y este mensaje no volverá a aparecer la próxima vez. Si no desea continuar, presione Cancelar."
+msgstr "Cantara está utilizando el motor JavaScript de su navegador web predeterminado y la biblioteca JavaScript de código abierto PptxGenJS (https://gitbrent.github.io/PptxGenJS/) para generar el archivo pptx. Por lo tanto, después de presionar Aceptar, su navegador web se abrirá y le pedirá un lugar para guardar el archivo pptx cuando la generación se haya completado con éxito. Durante este proceso, no se necesita conexión a Internet y no se comparten datos con nadie más aparte de su navegador. Si desea continuar, presione Aceptar y este mensaje no volverá a aparecer la próxima vez. Si no desea continuar, presione Cancelar."
 
 #: songselection.strsongisempty
 msgid "The song {songname} is empty. It will not be added."
@@ -526,7 +524,6 @@ msgid "Open image file"
 msgstr "Abrir archivo de imagen"
 
 #: tfrmsettings.bgpicturefiledialog.title
-#, fuzzy
 msgctxt "tfrmsettings.bgpicturefiledialog.title"
 msgid "Open image file"
 msgstr "Abrir archivo de imagen"
@@ -764,7 +761,7 @@ msgstr "Presentación..."
 
 #: tfrmsongs.btntoggleblack.caption
 msgid "■"
-msgstr ""
+msgstr "■"
 
 #: tfrmsongs.btnup.caption
 msgid "🠕"
@@ -775,8 +772,6 @@ msgid "Close File"
 msgstr "Cerrar archivo"
 
 #: tfrmsongs.caption
-#, fuzzy
-#| msgid "Song Selection (Cantara)"
 msgctxt "tfrmsongs.caption"
 msgid "Cantara"
 msgstr "Cantara"
@@ -992,3 +987,94 @@ msgstr "El directorio seleccionado puede usarse correctamente como repositorio d
 msgid "Please select a song repository path before you leave the assistent. Cantara can not work without it."
 msgstr "Por favor, seleccione una ruta de repositorio de canciones antes de salir del asistente. Cantara no puede funcionar sin ella."
 
+#: tfrmsongstyle.caption
+msgid "Song Style Override"
+msgstr "Anulación de estilo de canción"
+
+#: tfrmsongstyle.cbusecustomstyle.caption
+msgid "Use custom style for this song"
+msgstr "Usar estilo personalizado para esta canción"
+
+#: tfrmsongstyle.gbfont.caption
+msgid "Font && Text Colour"
+msgstr "Fuente y color del texto"
+
+#: tfrmsongstyle.btnfont.caption
+msgid "Select font..."
+msgstr "Seleccionar fuente..."
+
+#: tfrmsongstyle.lblfontpreview.caption
+msgid "Arial, 24 pt"
+msgstr "Arial, 24 pt"
+
+#: tfrmsongstyle.lbltextcolorlabel.caption
+msgid "Text colour:"
+msgstr "Color del texto:"
+
+#: tfrmsongstyle.gbbackground.caption
+msgid "Background"
+msgstr "Fondo"
+
+#: tfrmsongstyle.lblbgcolorlabel.caption
+msgid "Background colour:"
+msgstr "Color de fondo:"
+
+#: tfrmsongstyle.cbshowbgimage.caption
+msgid "Show background image"
+msgstr "Mostrar imagen de fondo"
+
+#: tfrmsongstyle.lblbgimagelabel.caption
+msgid "Path:"
+msgstr "Ruta:"
+
+#: tfrmsongstyle.btnbrowsebgimage.caption
+msgid "Browse..."
+msgstr "Examinar..."
+
+#: tfrmsongstyle.lbltransparency.caption
+msgid "Transparency (%):"
+msgstr "Transparencia (%):"
+
+#: tfrmsongstyle.gbalign.caption
+msgid "Horizontal Alignment"
+msgstr "Alineación horizontal"
+
+#: tfrmsongstyle.lblalignlabel.caption
+msgid "Alignment:"
+msgstr "Alineación:"
+
+#: tfrmsongstyle.gbpreview.caption
+msgid "Preview"
+msgstr "Vista previa"
+
+#: tfrmsongstyle.btnreset.caption
+msgid "Reset to global default"
+msgstr "Restablecer a valores predeterminados globales"
+
+#: tfrmsongstyle.btnok.caption
+msgid "OK"
+msgstr "Aceptar"
+
+#: tfrmsongstyle.btncancel.caption
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: tfrmsongs.itemeditsongstyle.caption
+msgid "Edit song style..."
+msgstr "Editar estilo de canción..."
+
+#: tfrmsettings.cbblackscreenonempty.caption
+msgid "Show black screen when slide is empty"
+msgstr "Mostrar pantalla negra cuando la diapositiva está vacía"
+
+#: tfrmsettings.lblfadems.caption
+msgid "ms"
+msgstr "ms"
+
+#: tthirdpartylibrariesform.caption
+msgid "Third Party Libraries"
+msgstr "Bibliotecas de terceros"
+
+#: cantarastandarddialogs.strdirectorynotaccessible
+msgid "Cantara can not access the directory \"{directory}\". Please check the permissions or select another directory."
+msgstr "Cantara no puede acceder a la carpeta «{directory}». Compruebe los permisos o seleccione otra carpeta."

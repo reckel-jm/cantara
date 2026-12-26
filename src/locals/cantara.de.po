@@ -526,7 +526,6 @@ msgid "Open image file"
 msgstr "Bilddatei laden"
 
 #: tfrmsettings.bgpicturefiledialog.title
-#, fuzzy
 msgctxt "tfrmsettings.bgpicturefiledialog.title"
 msgid "Open image file"
 msgstr "Bilddatei laden"
@@ -765,7 +764,7 @@ msgstr "Präsentation..."
 
 #: tfrmsongs.btntoggleblack.caption
 msgid "■"
-msgstr ""
+msgstr "■"
 
 #: tfrmsongs.btnup.caption
 msgid "🠕"
@@ -776,11 +775,9 @@ msgid "Close File"
 msgstr "Datei schließen"
 
 #: tfrmsongs.caption
-#, fuzzy
-#| msgid "Song Selection (Cantara)"
 msgctxt "tfrmsongs.caption"
 msgid "Cantara"
-msgstr "Liedauswahl (Cantara)"
+msgstr "Cantara"
 
 #: tfrmsongs.chkmultiwindowmode.caption
 msgid "Multi-Screen-Mode (suitable for multiple screens)"
@@ -974,10 +971,8 @@ msgid "Next"
 msgstr "Weiter"
 
 #: welcome.songrepodirempty
-#, fuzzy
-#| msgid "However it seems that you have not added any songs yet. Would you like to add the song \"Amazing Grace\" from John Newton as an example to your song repository? Then click at"
 msgid "However it seems that you have not added any songs yet. Would you like to add the song \"Amazing Grace\" from John Newton as an example to your song repository? Then click at the button below. Click \"Next\" to go to the next step."
-msgstr "Es scheint jedoch, dass Sie noch keine Lieder hinzugefügt haben. Möchten Sie das Lied „Amazing Grace“ von John Newton als Beispiel zu Ihrem Liederverzeichnis hinzufügen? Dann klicken Sie auf"
+msgstr "Es scheint jedoch, dass Sie noch keine Lieder hinzugefügt haben. Möchten Sie das Lied „Amazing Grace“ von John Newton als Beispiel zu Ihrem Liederverzeichnis hinzufügen? Dann klicken Sie auf die Schaltfläche unten. Klicken Sie auf „Weiter“, um zum nächsten Schritt zu gelangen."
 
 #: welcome.songreponotempty
 msgid "The song repository contains already {songcount} songs which you can use with Cantara."
@@ -999,3 +994,91 @@ msgstr "Bitte wählen Sie einen Pfad für das Liederverzeichnis aus, bevor Sie d
 #: cantarastandarddialogs.strdirectorynotaccessible
 msgid "Cantara can not access the directory \"{directory}\". Please check the permissions or select another directory."
 msgstr "Cantara kann nicht auf den Ordner „{directory}“ zugreifen. Bitte prüfen Sie die Berechtigungen oder wählen Sie einen anderen Ordner aus."
+
+#: tfrmsongstyle.caption
+msgid "Song Style Override"
+msgstr "Lied-Stil individuell anpassen"
+
+#: tfrmsongstyle.cbusecustomstyle.caption
+msgid "Use custom style for this song"
+msgstr "Benutzerdefinierten Stil für dieses Lied verwenden"
+
+#: tfrmsongstyle.gbfont.caption
+msgid "Font && Text Colour"
+msgstr "Schriftart && Textfarbe"
+
+#: tfrmsongstyle.btnfont.caption
+msgid "Select font..."
+msgstr "Schriftart auswählen..."
+
+#: tfrmsongstyle.lblfontpreview.caption
+msgid "Arial, 24 pt"
+msgstr "Arial, 24 pt"
+
+#: tfrmsongstyle.lbltextcolorlabel.caption
+msgid "Text colour:"
+msgstr "Textfarbe:"
+
+#: tfrmsongstyle.gbbackground.caption
+msgid "Background"
+msgstr "Hintergrund"
+
+#: tfrmsongstyle.lblbgcolorlabel.caption
+msgid "Background colour:"
+msgstr "Hintergrundfarbe:"
+
+#: tfrmsongstyle.cbshowbgimage.caption
+msgid "Show background image"
+msgstr "Hintergrundbild anzeigen"
+
+#: tfrmsongstyle.lblbgimagelabel.caption
+msgid "Path:"
+msgstr "Pfad:"
+
+#: tfrmsongstyle.btnbrowsebgimage.caption
+msgid "Browse..."
+msgstr "Durchsuchen..."
+
+#: tfrmsongstyle.lbltransparency.caption
+msgid "Transparency (%):"
+msgstr "Transparenz (%):"
+
+#: tfrmsongstyle.gbalign.caption
+msgid "Horizontal Alignment"
+msgstr "Horizontale Ausrichtung"
+
+#: tfrmsongstyle.lblalignlabel.caption
+msgid "Alignment:"
+msgstr "Ausrichtung:"
+
+#: tfrmsongstyle.gbpreview.caption
+msgid "Preview"
+msgstr "Vorschau"
+
+#: tfrmsongstyle.btnreset.caption
+msgid "Reset to global default"
+msgstr "Auf Standardeinstellungen zurücksetzen"
+
+#: tfrmsongstyle.btnok.caption
+msgid "OK"
+msgstr "OK"
+
+#: tfrmsongstyle.btncancel.caption
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: tfrmsongs.itemeditsongstyle.caption
+msgid "Edit song style..."
+msgstr "Darstellung des Liedes bearbeiten..."
+
+#: tfrmsettings.cbblackscreenonempty.caption
+msgid "Show black screen when slide is empty"
+msgstr "Einen schwarzen Bildschirm bei leerer Folie zeigen"
+
+#: tfrmsettings.lblfadems.caption
+msgid "ms"
+msgstr "ms"
+
+#: tthirdpartylibrariesform.caption
+msgid "Third Party Libraries"
+msgstr "Bibliotheken von Drittanbietern"

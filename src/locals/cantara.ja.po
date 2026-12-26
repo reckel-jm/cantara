@@ -208,8 +208,6 @@ msgid "Hint"
 msgstr "ヒント"
 
 #: songselection.strpptxgenjs
-#, fuzzy
-#| msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs[](https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
 msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs (https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
 msgstr "Cantaraはpptxファイル生成のため、ローカルの既定ウェブブラウザのJavaScriptエンジンとオープンソースのJavaScriptライブラリPptxGenJS（https://gitbrent.github.io/PptxGenJS/）を使用しています。「OK」を押すとブラウザが開き、生成完了後にpptxファイルの保存場所を尋ねます。この処理中はインターネット接続は不要で、ブラウザ以外にデータは一切共有されません。続行する場合は「OK」を押してください（次回からはこのメッセージは表示されません）。続行しない場合は「キャンセル」を押してください。"
 
@@ -526,7 +524,6 @@ msgid "Open image file"
 msgstr "画像ファイルを開く"
 
 #: tfrmsettings.bgpicturefiledialog.title
-#, fuzzy
 msgctxt "tfrmsettings.bgpicturefiledialog.title"
 msgid "Open image file"
 msgstr "画像ファイルを開く"
@@ -764,7 +761,7 @@ msgstr "プレゼンテーション…"
 
 #: tfrmsongs.btntoggleblack.caption
 msgid "■"
-msgstr ""
+msgstr "■"
 
 #: tfrmsongs.btnup.caption
 msgid "🠕"
@@ -775,8 +772,6 @@ msgid "Close File"
 msgstr "ファイルを閉じる"
 
 #: tfrmsongs.caption
-#, fuzzy
-#| msgid "Song Selection (Cantara)"
 msgctxt "tfrmsongs.caption"
 msgid "Cantara"
 msgstr "Cantara"
@@ -992,3 +987,94 @@ msgstr "選択したフォルダを曲リポジトリとして正常に使用で
 msgid "Please select a song repository path before you leave the assistent. Cantara can not work without it."
 msgstr "アシスタントを終了する前に曲リポジトリのパスを選択してください。それがないとCantaraは動作しません。"
 
+#: tfrmsongstyle.caption
+msgid "Song Style Override"
+msgstr "曲スタイルの上書き"
+
+#: tfrmsongstyle.cbusecustomstyle.caption
+msgid "Use custom style for this song"
+msgstr "この曲にカスタムスタイルを使用"
+
+#: tfrmsongstyle.gbfont.caption
+msgid "Font && Text Colour"
+msgstr "フォントと文字色"
+
+#: tfrmsongstyle.btnfont.caption
+msgid "Select font..."
+msgstr "フォントを選択…"
+
+#: tfrmsongstyle.lblfontpreview.caption
+msgid "Arial, 24 pt"
+msgstr "Arial, 24 pt"
+
+#: tfrmsongstyle.lbltextcolorlabel.caption
+msgid "Text colour:"
+msgstr "文字色："
+
+#: tfrmsongstyle.gbbackground.caption
+msgid "Background"
+msgstr "背景"
+
+#: tfrmsongstyle.lblbgcolorlabel.caption
+msgid "Background colour:"
+msgstr "背景色："
+
+#: tfrmsongstyle.cbshowbgimage.caption
+msgid "Show background image"
+msgstr "背景画像を表示"
+
+#: tfrmsongstyle.lblbgimagelabel.caption
+msgid "Path:"
+msgstr "パス："
+
+#: tfrmsongstyle.btnbrowsebgimage.caption
+msgid "Browse..."
+msgstr "参照…"
+
+#: tfrmsongstyle.lbltransparency.caption
+msgid "Transparency (%):"
+msgstr "透明度（%）："
+
+#: tfrmsongstyle.gbalign.caption
+msgid "Horizontal Alignment"
+msgstr "水平配置"
+
+#: tfrmsongstyle.lblalignlabel.caption
+msgid "Alignment:"
+msgstr "配置："
+
+#: tfrmsongstyle.gbpreview.caption
+msgid "Preview"
+msgstr "プレビュー"
+
+#: tfrmsongstyle.btnreset.caption
+msgid "Reset to global default"
+msgstr "グローバルデフォルトにリセット"
+
+#: tfrmsongstyle.btnok.caption
+msgid "OK"
+msgstr "OK"
+
+#: tfrmsongstyle.btncancel.caption
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: tfrmsongs.itemeditsongstyle.caption
+msgid "Edit song style..."
+msgstr "曲のスタイルを編集…"
+
+#: tfrmsettings.cbblackscreenonempty.caption
+msgid "Show black screen when slide is empty"
+msgstr "スライドが空の場合に黒い画面を表示"
+
+#: tfrmsettings.lblfadems.caption
+msgid "ms"
+msgstr "ms"
+
+#: tthirdpartylibrariesform.caption
+msgid "Third Party Libraries"
+msgstr "サードパーティライブラリ"
+
+#: cantarastandarddialogs.strdirectorynotaccessible
+msgid "Cantara can not access the directory \"{directory}\". Please check the permissions or select another directory."
+msgstr "Cantaraはフォルダー「{directory}」にアクセスできません。権限を確認するか、別のフォルダーを選択してください。"
