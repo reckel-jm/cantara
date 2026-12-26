@@ -2,21 +2,100 @@
 
 ## [2.8.1] - 2026-12-26
 
+### Highlights
+
+- Cantara 2 now reads songs with the same library as Cantara 3, so both programs show a song in the same way.
+- SongBeamer files and YAML songs can be used directly from the song repository.
+- Meta data are formatted with Handlebars templates.
+- Many crashes, memory leaks and cases of possible data loss have been fixed, as well as a security issue when importing song selections.
+
+### New Features
+
+- **More song formats** ([#63](https://github.com/reckel-jm/cantara/pull/63)): Besides `.song`, `.ccli` and `.txt`, the song repository now lists SongBeamer files (`.sng`), YAML songs (`.song.yml`, `.yml`, `.yaml`) and `.cssf` files.
+  - Musical notes are not shown.
+  - Songs in several languages are shown in two of them: the main language, and a second one in place of the spoiler.
+  - `.cssf` support is limited: the files can be opened in the song editor, but their lyrics cannot be presented yet.
+- **SongSelect exports as `.txt`** ([#61](https://github.com/reckel-jm/cantara/pull/61)): Text files exported from CCLI SongSelect are recognised as CCLI files.
+- **Handlebars templates for meta data** ([#61](https://github.com/reckel-jm/cantara/pull/61)): Use [Handlebars](https://handlebarsjs.com) syntax such as `{{#if author}}Author: {{author}}{{/if}}` instead of `{%author%}Author: {author}`. Existing settings are converted automatically, and the settings dialog highlights invalid templates in red.
+- **Hide the mouse cursor** ([#57](https://github.com/reckel-jm/cantara/pull/57)): A new setting hides the mouse cursor in the presentation window. It is turned off by default.
+
 ### Changes
 
-- **Songs are read by the cantara-songlib**: Cantara 2 now uses the same library as Cantara 3 to read song files and to create the slides, so both show a song in the same way. Differences to former versions:
-  - CCLI files: several authors are separated by commas, the copyright is available as `copyright`, and the numbers are called `ccli_song_number` and `ccli_license_number`. The former names `ccli-songnumber` and `ccli-licensenumber` still work in templates and song files.
-  - Several empty lines in a row do not create empty slides anymore.
-  - `.txt` files exported from SongSelect are recognised as CCLI files, and files encoded in Windows-1252 are read correctly.
-- **All song formats of the cantara-songlib**: Besides `.song`, `.ccli` and `.txt`, the song repository now contains `.song.yml` (also `.yml` and `.yaml`), SongBeamer (`.sng`) and `.cssf` files. Notes are not shown. Of a song in several languages, the main one and a second one are used; the second one is shown in place of the spoiler. The cantara-songlib only reads the meta data of `.cssf` files so far, so they can be edited, but not be presented yet.
-- The song editor and the exports read files encoded in UTF-16 and Windows-1252 correctly.
-- **Handlebars templates for the meta data**: The meta data are now formatted by a [Handlebars](https://handlebarsjs.com) template like in Cantara 3, e.g. `{{#if author}}Author: {{author}}{{/if}}` instead of `{%author%}Author: {author}`. Existing settings are converted automatically. The settings show an invalid template in red.
-- Building Cantara requires Rust, see the README.
+- **Shared song library** ([#61](https://github.com/reckel-jm/cantara/pull/61), [#62](https://github.com/reckel-jm/cantara/pull/62)): Song files are read and slides are created by the [cantara-songlib](https://github.com/CantaraProject/cantara-songlib) (v0.8.1). This changes some details:
+  - Several authors in a CCLI file are separated by commas.
+  - The copyright of a CCLI file is available as `copyright`, and its numbers as `ccli_song_number` and `ccli_license_number`. The former names `ccli-songnumber` and `ccli-licensenumber` still work.
+  - Several empty lines in a row no longer create empty slides.
+- Copying a song in the song editor keeps its file format.
 
 ### Bug Fixes
 
-- **Snap**: The song repository can be selected in the setup assistant again. The Snap had lost the permission to access the home directory. For folders on other drives, run `sudo snap connect cantara:removable-media`.
-- If a selected song repository can not be accessed, Cantara now shows a message instead of doing nothing.
+#### Security
+
+- Importing a `.json` or `.songtex` selection could write files outside the song repository if it contained manipulated file names ([#60](https://github.com/reckel-jm/cantara/pull/60)).
+
+#### Songs and text encoding
+
+- Files encoded in Windows-1252 or UTF-16 are read correctly, also in the song editor and in SongTeX exports ([#61](https://github.com/reckel-jm/cantara/pull/61), [#63](https://github.com/reckel-jm/cantara/pull/63)).
+- Pasted text no longer leaves escape sequences like `\u00e4` in the song, and the song editor always saves files as UTF-8 ([#52](https://github.com/reckel-jm/cantara/pull/52)).
+
+#### Song repository
+
+- **Snap**: The song repository can be selected in the setup assistant again. The Snap had lost the permission to access the home directory. For folders on other drives, run `sudo snap connect cantara:removable-media` ([#64](https://github.com/reckel-jm/cantara/pull/64)).
+- If a selected song repository cannot be accessed, Cantara shows a message instead of doing nothing ([#64](https://github.com/reckel-jm/cantara/pull/64)).
+
+The following fixes are all part of [#60](https://github.com/reckel-jm/cantara/pull/60).
+
+#### Song import
+
+- Fixed crashes with empty or malformed CCLI files and with CCLI files that do not end with an empty line.
+- Fixed wrong song names if a folder in the path contains a dot.
+- File extensions in upper case are recognised.
+
+#### Presentation
+
+- Fixed a crash if there are no slides to show.
+- The black screen stays active when the window is resized or full screen is toggled, and ends properly when navigating on the first or last slide.
+- Songs that have been renamed, archived or deleted are skipped with a message instead of making the presentation fail.
+- Exporting images during a presentation no longer duplicates the slides.
+- Fixed moving the presentation to another screen.
+
+#### Song selection
+
+- Fixed possible crashes after reloading the song repository.
+- "Open in Editor" works repeatedly for the same selected song.
+- Songs can be dropped onto an empty selection, and the selection can be reordered without a song being highlighted in the repository.
+- Song styles from imported JSON selections are applied reliably.
+- Fixed loading old `.csswc` selections and a crash in the SongTeX export.
+
+#### Song editor
+
+- Changes made with the Delete key or by cutting and pasting through the menu are recognised as unsaved.
+- Renaming a song no longer discards unsaved changes or moves songs out of their subfolder.
+- Archiving works if the archive folder does not exist yet, asks about unsaved changes first and no longer overwrites archived files.
+- Converting a CCLI file no longer overwrites an existing song.
+- Song names are checked more thoroughly, regardless of upper and lower case.
+- Fixed a crash when clicking the empty area of the song list.
+
+#### Full-text search
+
+- The search ignores case for all letters, so "ä" also finds "Ä".
+- Results containing a colon and excerpts with special characters are displayed correctly.
+- Fixed a crash when double-clicking without a selected result.
+
+#### Memory leaks
+
+- Fixed several memory leaks in the song selection, the full-text search, the CCLI conversion and the SongTeX export.
+
+### For Developers and Packagers
+
+- Building Cantara now requires [Rust](https://rustup.rs) and the `cantara-songlib` submodule. Run `./build-songlib.sh` first, or use `make`; see the README.
+- The library is linked statically on Linux and macOS. On Windows, `cantara_songlib.dll` has to be next to `cantara.exe`; the installer and the zip file contain it.
+- The CI and the Snap build with Free Pascal 3.2.4 and Lazarus 4.8, installed by `install-fpc-lazarus.sh` ([#62](https://github.com/reckel-jm/cantara/pull/62)). BGRABitmap has been updated to 11.8.
+- `docs/flatpak.md` describes the changes needed for the Flatpak.
+- The test suite has grown considerably and now also runs on macOS.
+- Fixed a typo in the AppStream metadata, thanks to @AsciiWolf ([#51](https://github.com/reckel-jm/cantara/pull/51)).
+
+**Full Changelog**: https://github.com/reckel-jm/cantara/compare/v2.7.1...v2.8.1
 
 ---
 

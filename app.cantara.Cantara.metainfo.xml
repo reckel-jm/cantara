@@ -58,11 +58,14 @@
                 <ul>
                     <li>Songs are read by the cantara-songlib, the same library as in Cantara 3, so both show a song in the same way.</li>
                     <li>The song repository now also contains .song.yml, SongBeamer (.sng) and .cssf files; the latter can be edited, but not be presented yet.</li>
+                    <li>A new setting hides the mouse cursor in the presentation window.</li>
                     <li>The song editor and the exports read files encoded in UTF-16 and Windows-1252 correctly.</li>
                     <li>The meta data are formatted by a Handlebars template like in Cantara 3; existing settings are converted automatically.</li>
                 </ul>
                 <p>Bug Fixes</p>
                 <ul>
+                    <li>Security: Importing a song selection can no longer write files outside the song repository.</li>
+                    <li>Fixed many crashes, memory leaks and cases of possible data loss, especially in the song editor.</li>
                     <li>Snap: The song repository can be selected in the setup assistant again.</li>
                     <li>Cantara shows a message if a selected song repository can not be accessed.</li>
                 </ul>

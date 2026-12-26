@@ -63,3 +63,7 @@ cataracli
 
 # Add AI engines notes
 .claude
+
+# Backup copies and the package cache of Lazarus
+.*.~*
+src/packagefiles.xml
