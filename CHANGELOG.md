@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [2.8.1] - 2026-12-26
 
 ### Changes
 
@@ -12,6 +12,11 @@
 - The song editor and the exports read files encoded in UTF-16 and Windows-1252 correctly.
 - **Handlebars templates for the meta data**: The meta data are now formatted by a [Handlebars](https://handlebarsjs.com) template like in Cantara 3, e.g. `{{#if author}}Author: {{author}}{{/if}}` instead of `{%author%}Author: {author}`. Existing settings are converted automatically. The settings show an invalid template in red.
 - Building Cantara requires Rust, see the README.
+
+### Bug Fixes
+
+- **Snap**: The song repository can be selected in the setup assistant again. The Snap had lost the permission to access the home directory. For folders on other drives, run `sudo snap connect cantara:removable-media`.
+- If a selected song repository can not be accessed, Cantara now shows a message instead of doing nothing.
 
 ---
 

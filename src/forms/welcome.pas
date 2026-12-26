@@ -66,7 +66,7 @@ resourcestring
 
 implementation
 
-uses SongSelection;
+uses SongSelection, CantaraStandardDialogs;
 
   {$R *.lfm}
 
@@ -136,10 +136,12 @@ var
   RepoContainsAmazingGrace: Boolean;
   repofile: TRepoFile;
 begin
-  if frmSettings.SelectDirectoryDialog.Execute = False then Exit;
-  if DirectoryExists(frmSettings.SelectDirectoryDialog.FileName) then
+  if ExecuteCantaraDirectoryDialog(frmSettings.SelectDirectoryDialog) then
   begin
     frmSettings.edtRepoPath.Text := frmSettings.SelectDirectoryDialog.FileName;
+    {$IF defined(CONTAINER)}
+    frmSettings.SetPortalsUsedFlag;
+    {$ENDIF}
     frmSongs.AskToReloadRepo;
     lblSuccess.Caption := SongRepoSuccess;
     btnAddExampleSong.Visible := False;

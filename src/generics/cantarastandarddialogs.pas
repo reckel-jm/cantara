@@ -22,12 +22,32 @@ uses
 }
 function ExecuteCantaraFileDialog(AFileDialog: TFileDialog): Boolean;
 
+{
+  Lets the user select a directory. It returns True only if the directory can be
+  accessed. In a sandbox (Snap, Flatpak), the dialog may return a directory which
+  Cantara has no permission for. The user is told so in that case.
+}
+function ExecuteCantaraDirectoryDialog(ADirectoryDialog: TSelectDirectoryDialog): Boolean;
+
+resourcestring
+  StrDirectoryNotAccessible =
+    'Cantara can not access the directory "{directory}". Please check the permissions or select another directory.';
+
 implementation
 
 function ExecuteCantaraFileDialog(AFileDialog: TFileDialog): Boolean;
 begin
   AFileDialog.InitialDir := GetUserDir();
   Result := AFileDialog.Execute;
+end;
+
+function ExecuteCantaraDirectoryDialog(ADirectoryDialog: TSelectDirectoryDialog): Boolean;
+begin
+  if not ADirectoryDialog.Execute then Exit(False);
+  Result := DirectoryExists(ADirectoryDialog.FileName);
+  if not Result then
+    MessageDlg(StringReplace(StrDirectoryNotAccessible, '{directory}',
+      ADirectoryDialog.FileName, [rfReplaceAll]), mtError, [mbOK], 0);
 end;
 
 

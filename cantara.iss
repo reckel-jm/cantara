@@ -1,6 +1,6 @@
 #define MyAppName "Cantara"
 #define MyAppOutputName "cantara"
-#define MyAppVersion "2.7.1"
+#define MyAppVersion "2.8.1"
 #define MyAppPublisher "Jan Martin Reckel"
 #define MyAppURL "https://cantara.app"
 #define MyAppExeName "cantara.exe"
