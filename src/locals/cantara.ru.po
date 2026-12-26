@@ -208,10 +208,8 @@ msgid "Hint"
 msgstr "Подсказка"
 
 #: songselection.strpptxgenjs
-#, fuzzy
-#| msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs[](https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
 msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs (https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
-msgstr "Cantara использует JavaScript-движок вашего браузера по умолчанию и открытую библиотеку PptxGenJS[](https://gitbrent.github.io/PptxGenJS/) для создания файла pptx. После нажатия OK браузер откроется и предложит место для сохранения файла после успешной генерации. Интернет-соединение не требуется, и никакие данные не передаются третьим лицам (кроме вашего браузера). Чтобы продолжить — нажмите OK (сообщение больше не появится). Чтобы отменить — нажмите Отмена."
+msgstr "Cantara использует JavaScript-движок вашего браузера по умолчанию и открытую библиотеку PptxGenJS (https://gitbrent.github.io/PptxGenJS/) для создания файла pptx. После нажатия OK браузер откроется и предложит место для сохранения файла после успешной генерации. Интернет-соединение не требуется, и никакие данные не передаются третьим лицам (кроме вашего браузера). Чтобы продолжить — нажмите OK (сообщение больше не появится). Чтобы отменить — нажмите Отмена."
 
 #: songselection.strsongisempty
 msgid "The song {songname} is empty. It will not be added."
@@ -526,7 +524,6 @@ msgid "Open image file"
 msgstr "Открыть файл изображения"
 
 #: tfrmsettings.bgpicturefiledialog.title
-#, fuzzy
 msgctxt "tfrmsettings.bgpicturefiledialog.title"
 msgid "Open image file"
 msgstr "Открыть файл изображения"
@@ -764,7 +761,7 @@ msgstr "Презентация…"
 
 #: tfrmsongs.btntoggleblack.caption
 msgid "■"
-msgstr ""
+msgstr "■"
 
 #: tfrmsongs.btnup.caption
 msgid "🠕"
@@ -775,8 +772,6 @@ msgid "Close File"
 msgstr "Закрыть файл"
 
 #: tfrmsongs.caption
-#, fuzzy
-#| msgid "Song Selection (Cantara)"
 msgctxt "tfrmsongs.caption"
 msgid "Cantara"
 msgstr "Cantara"
@@ -992,3 +987,94 @@ msgstr "Выбранная папка успешно может использо
 msgid "Please select a song repository path before you leave the assistent. Cantara can not work without it."
 msgstr "Пожалуйста, выберите путь к репозиторию песен перед выходом из помощника. Без него Cantara не сможет работать."
 
+#: tfrmsongstyle.caption
+msgid "Song Style Override"
+msgstr "Переопределение стиля песни"
+
+#: tfrmsongstyle.cbusecustomstyle.caption
+msgid "Use custom style for this song"
+msgstr "Использовать собственный стиль для этой песни"
+
+#: tfrmsongstyle.gbfont.caption
+msgid "Font && Text Colour"
+msgstr "Шрифт и цвет текста"
+
+#: tfrmsongstyle.btnfont.caption
+msgid "Select font..."
+msgstr "Выбрать шрифт…"
+
+#: tfrmsongstyle.lblfontpreview.caption
+msgid "Arial, 24 pt"
+msgstr "Arial, 24 pt"
+
+#: tfrmsongstyle.lbltextcolorlabel.caption
+msgid "Text colour:"
+msgstr "Цвет текста:"
+
+#: tfrmsongstyle.gbbackground.caption
+msgid "Background"
+msgstr "Фон"
+
+#: tfrmsongstyle.lblbgcolorlabel.caption
+msgid "Background colour:"
+msgstr "Цвет фона:"
+
+#: tfrmsongstyle.cbshowbgimage.caption
+msgid "Show background image"
+msgstr "Показывать фоновое изображение"
+
+#: tfrmsongstyle.lblbgimagelabel.caption
+msgid "Path:"
+msgstr "Путь:"
+
+#: tfrmsongstyle.btnbrowsebgimage.caption
+msgid "Browse..."
+msgstr "Обзор…"
+
+#: tfrmsongstyle.lbltransparency.caption
+msgid "Transparency (%):"
+msgstr "Прозрачность (%):"
+
+#: tfrmsongstyle.gbalign.caption
+msgid "Horizontal Alignment"
+msgstr "Горизонтальное выравнивание"
+
+#: tfrmsongstyle.lblalignlabel.caption
+msgid "Alignment:"
+msgstr "Выравнивание:"
+
+#: tfrmsongstyle.gbpreview.caption
+msgid "Preview"
+msgstr "Предпросмотр"
+
+#: tfrmsongstyle.btnreset.caption
+msgid "Reset to global default"
+msgstr "Сбросить к глобальным настройкам"
+
+#: tfrmsongstyle.btnok.caption
+msgid "OK"
+msgstr "OK"
+
+#: tfrmsongstyle.btncancel.caption
+msgid "Cancel"
+msgstr "Отмена"
+
+#: tfrmsongs.itemeditsongstyle.caption
+msgid "Edit song style..."
+msgstr "Редактировать стиль песни…"
+
+#: tfrmsettings.cbblackscreenonempty.caption
+msgid "Show black screen when slide is empty"
+msgstr "Показывать чёрный экран, если слайд пустой"
+
+#: tfrmsettings.lblfadems.caption
+msgid "ms"
+msgstr "мс"
+
+#: tthirdpartylibrariesform.caption
+msgid "Third Party Libraries"
+msgstr "Сторонние библиотеки"
+
+#: cantarastandarddialogs.strdirectorynotaccessible
+msgid "Cantara can not access the directory \"{directory}\". Please check the permissions or select another directory."
+msgstr "Cantara не может получить доступ к папке «{directory}». Проверьте права доступа или выберите другую папку."

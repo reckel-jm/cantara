@@ -208,10 +208,8 @@ msgid "Hint"
 msgstr "提示"
 
 #: songselection.strpptxgenjs
-#, fuzzy
-#| msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs[](https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
 msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs (https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
-msgstr "Cantara 使用您本機預設網頁瀏覽器的 JavaScript 引擎及開源 JavaScript 程式庫 PptxGenJS[](https://gitbrent.github.io/PptxGenJS/) 來產生 pptx 檔案。因此，按下「確定」後，您的瀏覽器將開啟並在產生完成時詢問儲存位置。此過程無需網路連線，且除了您的瀏覽器外不會與任何人分享資料。若要繼續，請按「確定」，下次不會再顯示此訊息。若不想繼續，請按「取消」。"
+msgstr "Cantara 使用您本機預設網頁瀏覽器的 JavaScript 引擎及開源 JavaScript 程式庫 PptxGenJS (https://gitbrent.github.io/PptxGenJS/) 來產生 pptx 檔案。因此，按下「確定」後，您的瀏覽器將開啟並在產生完成時詢問儲存位置。此過程無需網路連線，且除了您的瀏覽器外不會與任何人分享資料。若要繼續，請按「確定」，下次不會再顯示此訊息。若不想繼續，請按「取消」。"
 
 #: songselection.strsongisempty
 msgid "The song {songname} is empty. It will not be added."
@@ -526,7 +524,6 @@ msgid "Open image file"
 msgstr "開啟圖片檔案"
 
 #: tfrmsettings.bgpicturefiledialog.title
-#, fuzzy
 msgctxt "tfrmsettings.bgpicturefiledialog.title"
 msgid "Open image file"
 msgstr "開啟圖片檔案"
@@ -764,7 +761,7 @@ msgstr "投影片..."
 
 #: tfrmsongs.btntoggleblack.caption
 msgid "■"
-msgstr ""
+msgstr "■"
 
 #: tfrmsongs.btnup.caption
 msgid "🠕"
@@ -775,8 +772,6 @@ msgid "Close File"
 msgstr "關閉檔案"
 
 #: tfrmsongs.caption
-#, fuzzy
-#| msgid "Song Selection (Cantara)"
 msgctxt "tfrmsongs.caption"
 msgid "Cantara"
 msgstr "Cantara"
@@ -992,3 +987,94 @@ msgstr "所選目錄可成功用作歌曲庫。"
 msgid "Please select a song repository path before you leave the assistent. Cantara can not work without it."
 msgstr "離開助手前請選擇歌曲庫路徑。Cantara 沒有它無法運作。"
 
+#: tfrmsongstyle.caption
+msgid "Song Style Override"
+msgstr "覆寫歌曲樣式"
+
+#: tfrmsongstyle.cbusecustomstyle.caption
+msgid "Use custom style for this song"
+msgstr "對此歌曲使用自訂樣式"
+
+#: tfrmsongstyle.gbfont.caption
+msgid "Font && Text Colour"
+msgstr "字體與文字顏色"
+
+#: tfrmsongstyle.btnfont.caption
+msgid "Select font..."
+msgstr "選擇字體..."
+
+#: tfrmsongstyle.lblfontpreview.caption
+msgid "Arial, 24 pt"
+msgstr "Arial, 24 pt"
+
+#: tfrmsongstyle.lbltextcolorlabel.caption
+msgid "Text colour:"
+msgstr "文字顏色："
+
+#: tfrmsongstyle.gbbackground.caption
+msgid "Background"
+msgstr "背景"
+
+#: tfrmsongstyle.lblbgcolorlabel.caption
+msgid "Background colour:"
+msgstr "背景顏色："
+
+#: tfrmsongstyle.cbshowbgimage.caption
+msgid "Show background image"
+msgstr "顯示背景圖片"
+
+#: tfrmsongstyle.lblbgimagelabel.caption
+msgid "Path:"
+msgstr "路徑："
+
+#: tfrmsongstyle.btnbrowsebgimage.caption
+msgid "Browse..."
+msgstr "瀏覽..."
+
+#: tfrmsongstyle.lbltransparency.caption
+msgid "Transparency (%):"
+msgstr "透明度 (%)："
+
+#: tfrmsongstyle.gbalign.caption
+msgid "Horizontal Alignment"
+msgstr "水平對齊"
+
+#: tfrmsongstyle.lblalignlabel.caption
+msgid "Alignment:"
+msgstr "對齊："
+
+#: tfrmsongstyle.gbpreview.caption
+msgid "Preview"
+msgstr "預覽"
+
+#: tfrmsongstyle.btnreset.caption
+msgid "Reset to global default"
+msgstr "重設為全域預設"
+
+#: tfrmsongstyle.btnok.caption
+msgid "OK"
+msgstr "確定"
+
+#: tfrmsongstyle.btncancel.caption
+msgid "Cancel"
+msgstr "取消"
+
+#: tfrmsongs.itemeditsongstyle.caption
+msgid "Edit song style..."
+msgstr "編輯歌曲樣式..."
+
+#: tfrmsettings.cbblackscreenonempty.caption
+msgid "Show black screen when slide is empty"
+msgstr "投影片空白時顯示黑屏"
+
+#: tfrmsettings.lblfadems.caption
+msgid "ms"
+msgstr "毫秒"
+
+#: tthirdpartylibrariesform.caption
+msgid "Third Party Libraries"
+msgstr "第三方程式庫"
+
+#: cantarastandarddialogs.strdirectorynotaccessible
+msgid "Cantara can not access the directory \"{directory}\". Please check the permissions or select another directory."
+msgstr "Cantara 無法存取資料夾「{directory}」。請檢查權限或選擇其他資料夾。"

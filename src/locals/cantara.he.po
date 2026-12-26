@@ -208,10 +208,8 @@ msgid "Hint"
 msgstr "רמז"
 
 #: songselection.strpptxgenjs
-#, fuzzy
-#| msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs[](https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
 msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs (https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
-msgstr "Cantara משתמש במנוע JavaScript של הדפדפן המוגדר כברירת מחדל במחשב שלך ובספריית JavaScript בקוד פתוח PptxGenJs[](https://gitbrent.github.io/PptxGenJS/) כדי ליצור קובץ pptx. לכן, לאחר לחיצה על אישור, הדפדפן שלך ייפתח ויבקש ממך מקום לשמירת הקובץ לאחר שהיצירה הסתיימה בהצלחה. במהלך התהליך הזה אין צורך בחיבור אינטרנט ואין שיתוף נתונים עם אף אחד מלבד הדפדפן שלך. אם ברצונך להמשיך – לחץ/י אישור (ההודעה לא תופיע שוב בפעמים הבאות). אם אינך רוצה להמשיך – לחץ/י ביטול."
+msgstr "Cantara משתמש במנוע JavaScript של הדפדפן המוגדר כברירת מחדל במחשב שלך ובספריית JavaScript בקוד פתוח PptxGenJs (https://gitbrent.github.io/PptxGenJS/) כדי ליצור קובץ pptx. לכן, לאחר לחיצה על אישור, הדפדפן שלך ייפתח ויבקש ממך מקום לשמירת הקובץ לאחר שהיצירה הסתיימה בהצלחה. במהלך התהליך הזה אין צורך בחיבור אינטרנט ואין שיתוף נתונים עם אף אחד מלבד הדפדפן שלך. אם ברצונך להמשיך – לחץ/י אישור (ההודעה לא תופיע שוב בפעמים הבאות). אם אינך רוצה להמשיך – לחץ/י ביטול."
 
 #: songselection.strsongisempty
 msgid "The song {songname} is empty. It will not be added."
@@ -526,7 +524,6 @@ msgid "Open image file"
 msgstr "פתח קובץ תמונה"
 
 #: tfrmsettings.bgpicturefiledialog.title
-#, fuzzy
 msgctxt "tfrmsettings.bgpicturefiledialog.title"
 msgid "Open image file"
 msgstr "פתח קובץ תמונה"
@@ -764,7 +761,7 @@ msgstr "מצגת…"
 
 #: tfrmsongs.btntoggleblack.caption
 msgid "■"
-msgstr ""
+msgstr "■"
 
 #: tfrmsongs.btnup.caption
 msgid "🠕"
@@ -775,8 +772,6 @@ msgid "Close File"
 msgstr "סגור קובץ"
 
 #: tfrmsongs.caption
-#, fuzzy
-#| msgid "Song Selection (Cantara)"
 msgctxt "tfrmsongs.caption"
 msgid "Cantara"
 msgstr "Cantara"
@@ -992,3 +987,94 @@ msgstr "התיקייה שנבחרה יכולה לשמש בהצלחה כמאגר 
 msgid "Please select a song repository path before you leave the assistent. Cantara can not work without it."
 msgstr "נא לבחור נתיב למאגר השירים לפני היציאה מהעוזר. Cantara לא יכול לפעול בלעדיו."
 
+#: tfrmsongstyle.caption
+msgid "Song Style Override"
+msgstr "עקיפת סגנון שיר"
+
+#: tfrmsongstyle.cbusecustomstyle.caption
+msgid "Use custom style for this song"
+msgstr "השתמש בסגנון מותאם אישית לשיר זה"
+
+#: tfrmsongstyle.gbfont.caption
+msgid "Font && Text Colour"
+msgstr "גופן וצבע טקסט"
+
+#: tfrmsongstyle.btnfont.caption
+msgid "Select font..."
+msgstr "בחר גופן…"
+
+#: tfrmsongstyle.lblfontpreview.caption
+msgid "Arial, 24 pt"
+msgstr "Arial, 24 נקודות"
+
+#: tfrmsongstyle.lbltextcolorlabel.caption
+msgid "Text colour:"
+msgstr "צבע טקסט:"
+
+#: tfrmsongstyle.gbbackground.caption
+msgid "Background"
+msgstr "רקע"
+
+#: tfrmsongstyle.lblbgcolorlabel.caption
+msgid "Background colour:"
+msgstr "צבע רקע:"
+
+#: tfrmsongstyle.cbshowbgimage.caption
+msgid "Show background image"
+msgstr "הצג תמונת רקע"
+
+#: tfrmsongstyle.lblbgimagelabel.caption
+msgid "Path:"
+msgstr "נתיב:"
+
+#: tfrmsongstyle.btnbrowsebgimage.caption
+msgid "Browse..."
+msgstr "עיון…"
+
+#: tfrmsongstyle.lbltransparency.caption
+msgid "Transparency (%):"
+msgstr "שקיפות (%):"
+
+#: tfrmsongstyle.gbalign.caption
+msgid "Horizontal Alignment"
+msgstr "יישור אופקי"
+
+#: tfrmsongstyle.lblalignlabel.caption
+msgid "Alignment:"
+msgstr "יישור:"
+
+#: tfrmsongstyle.gbpreview.caption
+msgid "Preview"
+msgstr "תצוגה מקדימה"
+
+#: tfrmsongstyle.btnreset.caption
+msgid "Reset to global default"
+msgstr "אפס לברירת מחדל גלובלית"
+
+#: tfrmsongstyle.btnok.caption
+msgid "OK"
+msgstr "אישור"
+
+#: tfrmsongstyle.btncancel.caption
+msgid "Cancel"
+msgstr "ביטול"
+
+#: tfrmsongs.itemeditsongstyle.caption
+msgid "Edit song style..."
+msgstr "ערוך סגנון שיר…"
+
+#: tfrmsettings.cbblackscreenonempty.caption
+msgid "Show black screen when slide is empty"
+msgstr "הצג מסך שחור כאשר השקופית ריקה"
+
+#: tfrmsettings.lblfadems.caption
+msgid "ms"
+msgstr "מילישניות"
+
+#: tthirdpartylibrariesform.caption
+msgid "Third Party Libraries"
+msgstr "ספריות צד שלישי"
+
+#: cantarastandarddialogs.strdirectorynotaccessible
+msgid "Cantara can not access the directory \"{directory}\". Please check the permissions or select another directory."
+msgstr "ל-Cantara אין גישה לתיקייה \"{directory}\". נא לבדוק את ההרשאות או לבחור תיקייה אחרת."

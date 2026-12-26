@@ -208,10 +208,8 @@ msgid "Hint"
 msgstr "نکته"
 
 #: songselection.strpptxgenjs
-#, fuzzy
-#| msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs[](https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
 msgid "Cantara is using your local default web browser's Java Script engine and the open source Java Script library PptxGenJs (https://gitbrent.github.io/PptxGenJS/) to generate the pptx file. Therefore, after pressing OK, your web browser will open and ask you for a place to save the pptx file when the generation was done succesfully. During this process, no internet connection will be needed and no data is shared with anyone else despite your web browser. If you want to continue, press OK and this message won't show up again next time. If you don't want to continue, please press Cancel."
-msgstr "Cantara از موتور جاوااسکریپت مرورگر پیش‌فرض محلی شما و کتابخانه متن‌باز جاوااسکریپت PptxGenJs[](https://gitbrent.github.io/PptxGenJS/) برای تولید فایل pptx استفاده می‌کند. بنابراین پس از زدن OK، مرورگر وب شما باز می‌شود و پس از اتمام موفقیت‌آمیز تولید، از شما مکان ذخیره فایل pptx را می‌پرسد. در طول این فرآیند نیازی به اتصال اینترنت نیست و هیچ داده‌ای با شخص دیگری به اشتراک گذاشته نمی‌شود (به جز مرورگر شما). اگر می‌خواهید ادامه دهید، OK را بزنید و این پیام در دفعات بعدی نمایش داده نمی‌شود. اگر نمی‌خواهید ادامه دهید، لطفاً Cancel را بزنید."
+msgstr "Cantara از موتور جاوااسکریپت مرورگر پیش‌فرض محلی شما و کتابخانه متن‌باز جاوااسکریپت PptxGenJs (https://gitbrent.github.io/PptxGenJS/) برای تولید فایل pptx استفاده می‌کند. بنابراین پس از زدن OK، مرورگر وب شما باز می‌شود و پس از اتمام موفقیت‌آمیز تولید، از شما مکان ذخیره فایل pptx را می‌پرسد. در طول این فرآیند نیازی به اتصال اینترنت نیست و هیچ داده‌ای با شخص دیگری به اشتراک گذاشته نمی‌شود (به جز مرورگر شما). اگر می‌خواهید ادامه دهید، OK را بزنید و این پیام در دفعات بعدی نمایش داده نمی‌شود. اگر نمی‌خواهید ادامه دهید، لطفاً Cancel را بزنید."
 
 #: songselection.strsongisempty
 msgid "The song {songname} is empty. It will not be added."
@@ -526,7 +524,6 @@ msgid "Open image file"
 msgstr "باز کردن فایل تصویر"
 
 #: tfrmsettings.bgpicturefiledialog.title
-#, fuzzy
 msgctxt "tfrmsettings.bgpicturefiledialog.title"
 msgid "Open image file"
 msgstr "باز کردن فایل تصویر"
@@ -764,7 +761,7 @@ msgstr "ارائه…"
 
 #: tfrmsongs.btntoggleblack.caption
 msgid "■"
-msgstr ""
+msgstr "■"
 
 #: tfrmsongs.btnup.caption
 msgid "🠕"
@@ -775,8 +772,6 @@ msgid "Close File"
 msgstr "بستن فایل"
 
 #: tfrmsongs.caption
-#, fuzzy
-#| msgid "Song Selection (Cantara)"
 msgctxt "tfrmsongs.caption"
 msgid "Cantara"
 msgstr "Cantara"
@@ -992,3 +987,94 @@ msgstr "پوشه انتخاب‌شده با موفقیت می‌تواند به 
 msgid "Please select a song repository path before you leave the assistent. Cantara can not work without it."
 msgstr "لطفاً پیش از ترک راهنما، مسیر مخزن آهنگ‌ها را انتخاب کنید. Cantara بدون آن کار نمی‌کند."
 
+#: tfrmsongstyle.caption
+msgid "Song Style Override"
+msgstr "نادیده گرفتن سبک آهنگ"
+
+#: tfrmsongstyle.cbusecustomstyle.caption
+msgid "Use custom style for this song"
+msgstr "استفاده از سبک سفارشی برای این آهنگ"
+
+#: tfrmsongstyle.gbfont.caption
+msgid "Font && Text Colour"
+msgstr "فونت و رنگ متن"
+
+#: tfrmsongstyle.btnfont.caption
+msgid "Select font..."
+msgstr "انتخاب فونت…"
+
+#: tfrmsongstyle.lblfontpreview.caption
+msgid "Arial, 24 pt"
+msgstr "Arial، ۲۴ نقطه"
+
+#: tfrmsongstyle.lbltextcolorlabel.caption
+msgid "Text colour:"
+msgstr "رنگ متن:"
+
+#: tfrmsongstyle.gbbackground.caption
+msgid "Background"
+msgstr "پس‌زمینه"
+
+#: tfrmsongstyle.lblbgcolorlabel.caption
+msgid "Background colour:"
+msgstr "رنگ پس‌زمینه:"
+
+#: tfrmsongstyle.cbshowbgimage.caption
+msgid "Show background image"
+msgstr "نمایش تصویر پس‌زمینه"
+
+#: tfrmsongstyle.lblbgimagelabel.caption
+msgid "Path:"
+msgstr "مسیر:"
+
+#: tfrmsongstyle.btnbrowsebgimage.caption
+msgid "Browse..."
+msgstr "مرور…"
+
+#: tfrmsongstyle.lbltransparency.caption
+msgid "Transparency (%):"
+msgstr "شفافیت (٪):"
+
+#: tfrmsongstyle.gbalign.caption
+msgid "Horizontal Alignment"
+msgstr "تراز افقی"
+
+#: tfrmsongstyle.lblalignlabel.caption
+msgid "Alignment:"
+msgstr "تراز:"
+
+#: tfrmsongstyle.gbpreview.caption
+msgid "Preview"
+msgstr "پیش‌نمایش"
+
+#: tfrmsongstyle.btnreset.caption
+msgid "Reset to global default"
+msgstr "بازگرداندن به پیش‌فرض سراسری"
+
+#: tfrmsongstyle.btnok.caption
+msgid "OK"
+msgstr "تأیید"
+
+#: tfrmsongstyle.btncancel.caption
+msgid "Cancel"
+msgstr "لغو"
+
+#: tfrmsongs.itemeditsongstyle.caption
+msgid "Edit song style..."
+msgstr "ویرایش سبک آهنگ…"
+
+#: tfrmsettings.cbblackscreenonempty.caption
+msgid "Show black screen when slide is empty"
+msgstr "نمایش صفحه سیاه وقتی اسلاید خالی است"
+
+#: tfrmsettings.lblfadems.caption
+msgid "ms"
+msgstr "میلی‌ثانیه"
+
+#: tthirdpartylibrariesform.caption
+msgid "Third Party Libraries"
+msgstr "کتابخانه‌های شخص ثالث"
+
+#: cantarastandarddialogs.strdirectorynotaccessible
+msgid "Cantara can not access the directory \"{directory}\". Please check the permissions or select another directory."
+msgstr "Cantara نمی‌تواند به پوشهٔ «{directory}» دسترسی پیدا کند. لطفاً مجوزها را بررسی کنید یا پوشهٔ دیگری انتخاب کنید."
