@@ -63,3 +63,6 @@ cataracli
 
 # Add AI engines notes
 .claude
+
+# Unfinished downloads of the Nextcloud client
+.*.~*

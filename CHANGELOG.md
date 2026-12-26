@@ -2,6 +2,10 @@
 
 ## [2.8.1] - 2026-12-26
 
+### New Features
+
+- **Hide the mouse cursor in presentation mode**: A new option in the settings hides the mouse cursor while a presentation is shown, which is useful with a single screen. It is off by default.
+
 ### Changes
 
 - **Songs are read by the cantara-songlib**: Cantara 2 now uses the same library as Cantara 3 to read song files and to create the slides, so both show a song in the same way. Differences to former versions:
