@@ -91,13 +91,13 @@ msgstr "Tingkatkan kecerahan sebesar "
 
 #: settings.strdefaultmetatemplate
 msgid ""
-"{%author%}Author: {author}\n"
-"{%bible%}Bible Reference: {bible}\n"
-"{%ccli-songnumber%}CCLI song number: {ccli-songnumber} | License Number: {ccli-licensenumber}"
+"{{#if author}}Author: {{author}}{{/if}}\n"
+"{{#if bible}}Bible Reference: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}CCLI song number: {{ccli_song_number}} | License Number: {{ccli_license_number}}{{/if}}"
 msgstr ""
-"{%author%}Penulis: {author}\n"
-"{%bible%}Referensi Alkitab: {bible}\n"
-"{%ccli-songnumber%}Nomor lagu CCLI: {ccli-songnumber} | Nomor Lisensi: {ccli-licensenumber}"
+"{{#if author}}Penulis: {{author}}{{/if}}\n"
+"{{#if bible}}Referensi Alkitab: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}Nomor lagu CCLI: {{ccli_song_number}} | Nomor Lisensi: {{ccli_license_number}}{{/if}}"
 
 #: settings.strerrorcaption
 msgctxt "settings.strerrorcaption"
@@ -566,10 +566,6 @@ msgctxt "tfrmsettings.caption"
 msgid "Settings"
 msgstr "Pengaturan"
 
-#: tfrmsettings.cbblackscreenonempty.caption
-msgid "Show black screen when slide is empty"
-msgstr "Tampilkan layar hitam saat slide kosong"
-
 #: tfrmsettings.cbemptyframe.caption
 msgid "Empty slide between songs"
 msgstr "Slide kosong di antara lagu"
@@ -621,10 +617,6 @@ msgstr "Lokasi Repositori Lagu:"
 #: tfrmsettings.lblalignment.caption
 msgid "Alignment: "
 msgstr "Perataan: "
-
-#: tfrmsettings.lblfadems.caption
-msgid "ms"
-msgstr "ms"
 
 #: tfrmsettings.lblimagebrightness.caption
 msgid "Change Image Transparency:"
@@ -801,10 +793,6 @@ msgstr "Cari…"
 msgid "Information about the Program"
 msgstr "Informasi tentang Program"
 
-#: tfrmsongs.itemeditsongstyle.caption
-msgid "Edit song style..."
-msgstr "Edit gaya lagu…"
-
 #: tfrmsongs.itemend.caption
 msgctxt "tfrmsongs.itemend.caption"
 msgid "Close"
@@ -905,78 +893,6 @@ msgstr "Panel Status SongTeX"
 #: tfrmsongs.savedialog.title
 msgid "Save Song List"
 msgstr "Simpan Daftar Lagu"
-
-#: tfrmsongstyle.btnbrowsebgimage.caption
-msgid "Browse..."
-msgstr "Telusuri…"
-
-#: tfrmsongstyle.btncancel.caption
-msgid "Cancel"
-msgstr "Batal"
-
-#: tfrmsongstyle.btnfont.caption
-msgid "Select font..."
-msgstr "Pilih font…"
-
-#: tfrmsongstyle.btnok.caption
-msgid "OK"
-msgstr "OK"
-
-#: tfrmsongstyle.btnreset.caption
-msgid "Reset to global default"
-msgstr "Kembalikan ke default global"
-
-#: tfrmsongstyle.caption
-msgid "Song Style Override"
-msgstr "Ganti Gaya Lagu"
-
-#: tfrmsongstyle.cbshowbgimage.caption
-msgid "Show background image"
-msgstr "Tampilkan gambar latar belakang"
-
-#: tfrmsongstyle.cbusecustomstyle.caption
-msgid "Use custom style for this song"
-msgstr "Gunakan gaya khusus untuk lagu ini"
-
-#: tfrmsongstyle.gbalign.caption
-msgid "Horizontal Alignment"
-msgstr "Perataan Horizontal"
-
-#: tfrmsongstyle.gbbackground.caption
-msgid "Background"
-msgstr "Latar Belakang"
-
-#: tfrmsongstyle.gbfont.caption
-msgid "Font && Text Colour"
-msgstr "Font & Warna Teks"
-
-#: tfrmsongstyle.gbpreview.caption
-msgid "Preview"
-msgstr "Pratinjau"
-
-#: tfrmsongstyle.lblalignlabel.caption
-msgid "Alignment:"
-msgstr "Perataan:"
-
-#: tfrmsongstyle.lblbgcolorlabel.caption
-msgid "Background colour:"
-msgstr "Warna latar belakang:"
-
-#: tfrmsongstyle.lblbgimagelabel.caption
-msgid "Path:"
-msgstr "Jalur:"
-
-#: tfrmsongstyle.lblfontpreview.caption
-msgid "Arial, 24 pt"
-msgstr "Arial, 24 pt"
-
-#: tfrmsongstyle.lbltextcolorlabel.caption
-msgid "Text colour:"
-msgstr "Warna teks:"
-
-#: tfrmsongstyle.lbltransparency.caption
-msgid "Transparency (%):"
-msgstr "Transparansi (%):"
 
 #: tfrmwelcome.btnaddexamplesong.caption
 msgid "Add \"Amazing Grace\" as an example"

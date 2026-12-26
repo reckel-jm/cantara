@@ -91,13 +91,13 @@ msgstr "Збільшити яскравість на "
 
 #: settings.strdefaultmetatemplate
 msgid ""
-"{%author%}Author: {author}\n"
-"{%bible%}Bible Reference: {bible}\n"
-"{%ccli-songnumber%}CCLI song number: {ccli-songnumber} | License Number: {ccli-licensenumber}"
+"{{#if author}}Author: {{author}}{{/if}}\n"
+"{{#if bible}}Bible Reference: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}CCLI song number: {{ccli_song_number}} | License Number: {{ccli_license_number}}{{/if}}"
 msgstr ""
-"{%author%}Автор: {author}\n"
-"{%bible%}Посилання на Біблію: {bible}\n"
-"{%ccli-songnumber%}Номер пісні CCLI: {ccli-songnumber} | Номер ліцензії: {ccli-licensenumber}"
+"{{#if author}}Автор: {{author}}{{/if}}\n"
+"{{#if bible}}Посилання на Біблію: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}Номер пісні CCLI: {{ccli_song_number}} | Номер ліцензії: {{ccli_license_number}}{{/if}}"
 
 #: settings.strerrorcaption
 msgctxt "settings.strerrorcaption"
@@ -566,10 +566,6 @@ msgctxt "tfrmsettings.caption"
 msgid "Settings"
 msgstr "Налаштування"
 
-#: tfrmsettings.cbblackscreenonempty.caption
-msgid "Show black screen when slide is empty"
-msgstr "Показувати чорний екран, коли слайд порожній"
-
 #: tfrmsettings.cbemptyframe.caption
 msgid "Empty slide between songs"
 msgstr "Порожній слайд між піснями"
@@ -621,10 +617,6 @@ msgstr "Шлях до репозиторію пісень:"
 #: tfrmsettings.lblalignment.caption
 msgid "Alignment: "
 msgstr "Вирівнювання: "
-
-#: tfrmsettings.lblfadems.caption
-msgid "ms"
-msgstr "мс"
 
 #: tfrmsettings.lblimagebrightness.caption
 msgid "Change Image Transparency:"
@@ -801,10 +793,6 @@ msgstr "Пошук…"
 msgid "Information about the Program"
 msgstr "Інформація про програму"
 
-#: tfrmsongs.itemeditsongstyle.caption
-msgid "Edit song style..."
-msgstr "Редагувати стиль пісні…"
-
 #: tfrmsongs.itemend.caption
 msgctxt "tfrmsongs.itemend.caption"
 msgid "Close"
@@ -905,78 +893,6 @@ msgstr "Статус SongTeX"
 #: tfrmsongs.savedialog.title
 msgid "Save Song List"
 msgstr "Зберегти список пісень"
-
-#: tfrmsongstyle.btnbrowsebgimage.caption
-msgid "Browse..."
-msgstr "Огляд…"
-
-#: tfrmsongstyle.btncancel.caption
-msgid "Cancel"
-msgstr "Скасувати"
-
-#: tfrmsongstyle.btnfont.caption
-msgid "Select font..."
-msgstr "Вибрати шрифт…"
-
-#: tfrmsongstyle.btnok.caption
-msgid "OK"
-msgstr "OK"
-
-#: tfrmsongstyle.btnreset.caption
-msgid "Reset to global default"
-msgstr "Скинути до глобальних налаштувань"
-
-#: tfrmsongstyle.caption
-msgid "Song Style Override"
-msgstr "Перевизначення стилю пісні"
-
-#: tfrmsongstyle.cbshowbgimage.caption
-msgid "Show background image"
-msgstr "Показувати фонове зображення"
-
-#: tfrmsongstyle.cbusecustomstyle.caption
-msgid "Use custom style for this song"
-msgstr "Використовувати власний стиль для цієї пісні"
-
-#: tfrmsongstyle.gbalign.caption
-msgid "Horizontal Alignment"
-msgstr "Горизонтальне вирівнювання"
-
-#: tfrmsongstyle.gbbackground.caption
-msgid "Background"
-msgstr "Фон"
-
-#: tfrmsongstyle.gbfont.caption
-msgid "Font && Text Colour"
-msgstr "Шрифт і колір тексту"
-
-#: tfrmsongstyle.gbpreview.caption
-msgid "Preview"
-msgstr "Попередній перегляд"
-
-#: tfrmsongstyle.lblalignlabel.caption
-msgid "Alignment:"
-msgstr "Вирівнювання:"
-
-#: tfrmsongstyle.lblbgcolorlabel.caption
-msgid "Background colour:"
-msgstr "Колір фону:"
-
-#: tfrmsongstyle.lblbgimagelabel.caption
-msgid "Path:"
-msgstr "Шлях:"
-
-#: tfrmsongstyle.lblfontpreview.caption
-msgid "Arial, 24 pt"
-msgstr "Arial, 24 pt"
-
-#: tfrmsongstyle.lbltextcolorlabel.caption
-msgid "Text colour:"
-msgstr "Колір тексту:"
-
-#: tfrmsongstyle.lbltransparency.caption
-msgid "Transparency (%):"
-msgstr "Прозорість (%):"
 
 #: tfrmwelcome.btnaddexamplesong.caption
 msgid "Add \"Amazing Grace\" as an example"

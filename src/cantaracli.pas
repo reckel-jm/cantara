@@ -8,7 +8,7 @@ uses
   {$ENDIF}
   Classes, SysUtils, CustApp,
   { you can add units after this }
-  Lyrics, Slides;
+  Lyrics;
 type
 
   { TCantaraCLI }
@@ -26,9 +26,7 @@ type
 
 procedure TCantaraCLI.DoRun;
 var
-  ErrorMsg, SplittedText: String;
   Song: TSong;
-  SlideLIst: TSlideList;
 begin
   // quick check parameters
   { ErrorMsg:=CheckOptions('h', 'help');
@@ -57,13 +55,10 @@ begin
     Terminate(1);
     Exit;
   end;
-  WriteLn('Hello');
-  WriteLn('%s', ParamStr(1));
 
   Song := TSong.Create;
   Song.importSongfile(ParamStr(1));
-  SplittedText := SplitSlides(Song.output, 2);
-  WriteLn(SplittedText);
+  WriteLn(Song.ExportAsSongFile);
 
   // stop program loop
   Song.Destroy;
@@ -84,7 +79,8 @@ end;
 procedure TCantaraCLI.WriteHelp;
 begin
   { add your help code here }
-  writeln('Usage: ', ExeName, ' -h');
+  writeln('Usage: ', ExeName, ' <songfile>');
+  writeln('Prints the song in the song format.');
 end;
 
 var

@@ -30,9 +30,11 @@
 }
 
 {
-This Unit contains all functions for handling a song file which contains only
-lyrics. It implements parsing of several input file formats (CCLI/Song file format)
-and provides structures for handling song parts with text.
+This Unit provides the class TSong, which represents a song file.
+
+The files are read by the cantara-songlib, the library Cantara 3 uses as well, so
+that both programs understand a song in the same way. This unit only offers its
+results in a form which is convenient in Pascal.
 
 @author(Jan Martin Reckel)
 }
@@ -43,13 +45,15 @@ unit lyrics;
 interface
 
 uses
-  Classes, SysUtils, Strings, fgl, Dialogs;
+  Classes, SysUtils, fgl, CantaraSonglib;
 
-function StringListToString(StringList: TStringList): String;
+const
+  { The files the cantara-songlib can read, as a mask for searching them. Text files are
+    either exports of CCLI SongSelect or in the song format. }
+  SongFileMask = '*.song;*.cssf;*.yml;*.yaml;*.ccli;*.sng;*.txt';
 
 type
   TStringDict = specialize TFPGMap<String, String>;
-  TStringIntegerDict = specialize TFPGMap<String, Integer>;
 
   TRepoFile = class(TObject)
   public
@@ -62,510 +66,342 @@ type
   TRepoArray = array of TRepoFile;
 
   { TSong }
-  { The class TSong represents a song in Cantara and implements the logic for importing and parsing.
-  At the moment, two formats are supported:
-   * CCLI-Songselect
-   * Song Format }
+  { The class TSong represents a song in Cantara. The supported formats are the
+    ones of the cantara-songlib, see SongFileMask.
+
+    Cantara 2 shows neither notes nor more than two languages. If a file contains
+    several languages, the main one and the first of the others are kept, as if they had
+    been written in the song format: the second one is shown in place of the spoiler. }
   TSong = class
+  private
+    FSong: TSonglibSong;
+    FFormat: String;
+    FImportError: String;
+    { Takes over a song of the library and reads its content }
+    procedure TakeSong(Song: TSonglibSong);
+    procedure ReadSongInfo;
+    { Keeps two languages of a song which has more than one }
+    procedure ReduceToTwoLanguages;
+    { Raises an exception if nothing has been imported yet }
+    procedure RequireSong;
   public
     { The file path where the song is located physically on the filesystem }
     CompleteFilePath: String;
-    { The file path without ending }
+    { The file name without ending }
     FileNameWithoutEnding: String;
-    { contains the lyrics in their right order }
+    { contains the lyrics in their right order: an empty line separates two parts, a
+      line with --- the two languages of a part. Changing it does not change the song. }
     output: TStringList;
-    { contains all the MetaData of the songs }
+    { contains all the MetaData of the songs. The keys are in lower case. Changing it
+      does not change the song. }
     MetaDict: TStringDict;
     constructor Create; overload;
     destructor Destroy; override;
-    { Function to import a song file into the song }
+    { Function to import a song file into the song. An exception is raised if the file
+      can not be read. If it can be read, but does not contain a valid song, the song is
+      empty and ImportError tells the reason. }
     procedure importSongfile(filepath: String);
-    function ParseMetaData(MetaLogic: String): String;
+    { Imports a song in the song format. The title is used if there is none in the text. }
+    procedure importSongFromStringList(stringlist: TStringList; Title: String);
+    { Fills a Handlebars template with the meta data of the song. The result is empty if
+      the template is not valid. }
+    function ParseMetaData(Template: String): String;
+    { Checks whether a template can be used for ParseMetaData }
+    function IsValidMetaTemplate(Template: String; out ErrorMessage: String): Boolean;
+    { The slides of the song as JSON, see the unit Slides }
+    function CreateSlidesJSON(SettingsJSON: String): String;
     procedure exportAsSongFile(outputfilename: String);
     function ExportAsSongFile: String;
     function IsCCLIFile: Boolean;
-    procedure strip;
-    procedure importSongFromStringList(stringlist: TStringList);
     { Resets the song to its original state }
     procedure Reset;
     function IsEmpty: Boolean;
-  private
-    inputFile: TStringList;
-    PositionDict: TStringIntegerDict;
-    procedure importSongFile;
-      {
-      This is the main function which converts a CCLI file into the linear song format.
-      It is not public to prevent exceptions if the file is not a CCLI file.
-      It will be called by importSongFile if necessary.
-      }
-    procedure ConvertCCLIFile;
-    procedure WritePart(index: Integer);
-      { For CCLI-to-Song-Convertion: Finds and inserts the appropriate repetitional parts (mostly used after stanza):
-      1. Pre-Chorus(es)
-      2. The latest Chorus }
-    procedure IncludeRepetitionalParts;
-    { For CCLI-to-Song-Convertion: Finds and inserts the latest Refrain. }
-    procedure IncludeLatestRefrain;
-    procedure importSongFormatFile;
-    procedure importCCLISongFile;
-    procedure importCCLISongFile(filepath: String);
-    procedure getSongNameWithoutEnding;
-    function ParseMetaData(MetaLogic: String; Count: Integer): String;
-    function compareWithOtherSong(TheSong: TSong): Boolean;
-    procedure DecideFileFormatAndContinue;
+    { Why the content of the file is not a valid song, otherwise empty }
+    property ImportError: String read FImportError;
   end;
 
   TSongList = specialize TFPGObjectList<TSong>;
 
-
-operator < (var A, B: TSong): Boolean;
-operator > (var A, B: TSong): Boolean;
-//operator = (const A, B: TSong): Boolean;
-
-const
-  CCLIWEBPAGE: String = 'www.ccli.com';
+{ The ending of a song file, which consists of two parts for .song.yml files }
+function ExtractSongFileExt(const FileName: String): String;
+{ The name of a song file without its directory and its ending }
+function ExtractSongName(const FileName: String): String;
+{ Whether the ending is one of the supported formats }
+function IsSongFile(const FileName: String): Boolean;
 
 implementation
 
-operator < (var A, B: TSong): Boolean;
+uses
+  fpjson, jsonparser;
+
+const
+  FORMAT_CCLI = 'ccli';
+  FORMAT_SONG = 'song';
+  { Stands for the lyrics whose language is not stated in the file }
+  UNNAMED_LANGUAGE = 'default';
+  LANGUAGE_SEPARATOR = '---';
+
+function ExtractSongFileExt(const FileName: String): String;
+var
+  InnerExt: String;
 begin
-  Result := A.CompleteFilePath < B.CompleteFilePath;
+  Result := ExtractFileExt(FileName);
+  if SameText(Result, '.yml') Or SameText(Result, '.yaml') then
+  begin
+    InnerExt := ExtractFileExt(ChangeFileExt(ExtractFileName(FileName), ''));
+    if SameText(InnerExt, '.song') then Result := InnerExt + Result;
+  end;
 end;
 
-operator > (var A, B: TSong): Boolean;
+function ExtractSongName(const FileName: String): String;
 begin
-  Result := A.CompleteFilePath > B.CompleteFilePath;
+  Result := ExtractFileName(FileName);
+  SetLength(Result, Length(Result) - Length(ExtractSongFileExt(Result)));
 end;
 
-{ Create all Lists and Dictionaries with the Constructor }
+function IsSongFile(const FileName: String): Boolean;
+var
+  Extension: String;
+begin
+  Extension := LowerCase(ExtractFileExt(FileName));
+  Result := (Extension <> '') And
+    (Pos(';*' + Extension + ';', ';' + SongFileMask + ';') > 0);
+end;
+
+{ Finds the main language of a song and the first one of the others. The result is false
+  if there is only one language. }
+function FindTwoLanguages(const SongJSON: String; out Main, Second: String): Boolean;
+var
+  Song: TJSONObject;
+  Part, Content: TJSONEnum;
+  ContentType, Language: TJSONData;
+  Languages: TStringList;
+  Candidate: String;
+begin
+  Main := '';
+  Second := '';
+  Languages := TStringList.Create;
+  Song := GetJSON(SongJSON) as TJSONObject;
+  try
+    { Lyrics without a language are in the default one of the song }
+    Main := UNNAMED_LANGUAGE;
+    if not Song.Nulls['default_language'] then
+      Main := LowerCase(Trim(Song.Strings['default_language']));
+    for Part In Song.Arrays['parts'] do
+      for Content In (Part.Value as TJSONObject).Arrays['contents'] do
+      begin
+        ContentType := (Content.Value as TJSONObject).Find('content_type');
+        { Notes and chords do not have a language }
+        if not (ContentType is TJSONObject) then Continue;
+        Language := ContentType.FindPath('Lyrics.language');
+        if Language = nil then Continue;
+        if Language is TJSONObject then
+          Languages.Add(TJSONObject(Language).Strings['Specific'])
+        else
+          Languages.Add(Main);
+      end;
+    if Languages.Count = 0 then Exit(False);
+    if Languages.IndexOf(Main) < 0 then Main := Languages[0];
+    for Candidate In Languages do
+      if Candidate <> Main then
+      begin
+        Second := Candidate;
+        Exit(True);
+      end;
+    Result := False;
+  finally
+    Song.Free;
+    Languages.Free;
+  end;
+end;
+
+{ Writes a song with two languages in the song format }
+function WriteBilingualSong(Song: TSonglibSong; const Main, Second: String): String;
+var
+  Settings: TJSONObject;
+  SongSlides: TJSONArray;
+  SongSlide, Row: TJSONEnum;
+  Rows: TJSONArray;
+  Lines: TStringList;
+  Line: String;
+begin
+  Lines := TStringList.Create;
+  SongSlides := nil;
+  Settings := TJSONObject.Create([
+    'title_slide', False,
+    'show_spoiler', False,
+    'empty_last_slide', False,
+    'language', TJSONObject.Create(['Complex', TJSONArray.Create([
+      TJSONObject.Create(['Lyrics', Main]), TJSONObject.Create(['Lyrics', Second])])])]);
+  try
+    { The tags are the lines in front of the lyrics }
+    Lines.Text := SonglibToSongFormat(Song);
+    while (Lines.Count > 0) And (Pos('#', Lines[Lines.Count - 1]) <> 1) do
+      Lines.Delete(Lines.Count - 1);
+    { Without a maximum of lines, every slide is a part of the song in singing order. It
+      has a row for each language in which the part is available. }
+    SongSlides := GetJSON(SonglibSlides(Song, Settings.AsJSON)) as TJSONArray;
+    for SongSlide In SongSlides do
+    begin
+      Rows := SongSlide.Value.FindPath('slide_content.Complex.rows') as TJSONArray;
+      Line := '';
+      for Row In Rows do
+      begin
+        Lines.Add(Line);
+        Lines.Add((Row.Value as TJSONObject).Strings['content']);
+        Line := LANGUAGE_SEPARATOR;
+      end;
+    end;
+    Result := Lines.Text;
+  finally
+    SongSlides.Free;
+    Settings.Free;
+    Lines.Free;
+  end;
+end;
+
 constructor TSong.Create;
 begin
   inherited;
   self.output := TStringList.Create;
   self.MetaDict := TStringDict.Create;
-  self.inputFile := TStringList.Create;
-  self.PositionDict := TStringIntegerDict.Create;
 end;
 
-{ Destroy all Lists and Dictionaries with the Destuctor }
 destructor TSong.Destroy;
 begin
+  SonglibFree(FSong);
   self.output.Free;
   self.MetaDict.Free;
-  self.inputFile.Free;
-  self.PositionDict.Free;
   inherited;
-end;
-
-procedure TSong.getSongNameWithoutEnding;
-begin
-  if ExtractFileExt(self.CompleteFilePath) <> '' then
-    self.FileNameWithoutEnding :=
-      ExtractFilename(copy(self.CompleteFilePath, 1, pos(
-      ExtractFileExt(self.CompleteFilePath), self.CompleteFilePath) - 1))
-  else
-    self.FileNameWithoutEnding := ExtractFilename(self.CompleteFilePath);
-end;
-
-procedure TSong.importCCLISongFile;
-begin
-  GetSongNameWithoutEnding;
-  ConvertCCLIFile;
-end;
-
-procedure TSong.importCCLISongFile(filepath: String);
-begin
-  self.CompleteFilePath := filepath;
-  self.importCCLISongFile;
-end;
-
-{
-This is the main function which converts a CCLI file into the linear song format.
-It is public – that means can be called outside – but will call private class functions when needed.
-}
-procedure TSong.ConvertCCLIFile;
-var
-  i: Integer;
-  j: Integer;
-  RefrainState: Boolean;
-  CCLIFileIsEnglish: Boolean;
-begin
-  CCLIFileIsEnglish := False;
-
-  self.MetaDict.Add('title', inputFile.Strings[0]);
-  RefrainState := False;
-
-  for i := 1 to self.inputFile.Count - 1 do
-  begin
-    { The Parts Chorus and PreChorus are repeated after every other part (stanza+bridge). So, there position should be remembered. }
-    if (pos('Chorus', self.inputFile.Strings[i]) = 1) Or
-      (self.inputFile.Strings[i] = 'PreChorus') Or
-      (self.inputFile.Strings[i] = 'Pre-Chorus') then
-    begin
-      PositionDict.Add(self.inputFile.Strings[i], i);
-      { Add the Element Name and the line number }
-      WritePart(i);
-      RefrainState := False;
-    end
-    else
-    { The Parts Vers/Strophe and Bridge normally do not get repeated. They are only used once at the printed position. However, after them, the repetitional parts should follow. }
-    if (pos('Strophe ', inputFile.Strings[i]) = 1) Or
-      (pos('Vers ', inputFile.Strings[i]) = 1) Or (inputFile.Strings[i] = 'Vers') Or
-      (pos('Verse ', inputFile.Strings[i]) = 1) Or (inputFile.Strings[i] = 'Verse') then
-    begin
-      if RefrainState = True then
-        IncludeRepetitionalParts;
-      WritePart(i);
-      RefrainState := True;
-    end
-    else
-    // We assume that after a bridge no Pre-Chorus parts should be included, just the (latest used) chorus.
-    if (pos('Bridge', inputFile.Strings[i]) = 1) then
-    begin
-      if RefrainState = True then
-        IncludeLatestRefrain;
-      WritePart(i);
-      RefrainState := True;
-    end
-    else
-
-    { Handle the CCLI Copyright information for English files }
-    if (pos('CCLI Song #', inputFile.Strings[i]) = 1) and (i < self.inputFile.Count-1) then
-    begin
-      CCLIFileIsEnglish := True;
-      if i < self.inputFile.Count - 1 then
-      begin
-        self.MetaDict.Add('ccli-songnumber', StringReplace(self.inputFile.Strings[i], 'CCLI Song #', '', [rfReplaceAll]));
-        self.MetaDict.Add('author', self.inputFile.Strings[i - 1]);
-      end;
-    end
-    else
-
-    { If the file format is localized, e.g. German }
-    if (pos('CCLI', inputFile.Strings[i]) = 1) and (i < self.inputFile.Count-1) then
-    begin
-      CCLIFileIsEnglish := False;
-      if i < self.inputFile.Count - 1 then
-      begin
-        self.MetaDict.Add('ccli-songnumber', self.inputFile.Strings[i].Split(' ')[1]);
-        self.MetaDict.Add('author', self.inputFile.Strings[i + 1]);
-      end;
-    end
-
-    else if i = self.inputFile.Count-1 then
-    begin
-      if CCLIFileIsEnglish then
-        self.MetaDict.Add('ccli-licensenumber', StringReplace(self.inputFile.Strings[i], 'CCLI License #', '', [rfReplaceAll]))
-      else
-        self.MetaDict.Add('ccli-licensenumber', self.inputFile.Strings[i].Split(' ')[1]);
-    end;
-
-  end;
-
-  { Add Closing Refrain if needed }
-  if RefrainState = True then
-    IncludeRepetitionalParts;
-
-  { Remove the last lines, if they are blank }
-  while self.Output.Strings[self.Output.Count - 1] = '' do
-  begin
-    self.Output.Delete(self.Output.Count - 1);
-  end;
-end;
-
-procedure TSong.WritePart(index: Integer);
-var
-  i, length: Integer;
-begin
-  i := index + 1;
-  while (self.inputFile.Strings[i] <> '') And (i <= self.inputFile.Count - 1) do
-  begin
-    self.output.Add(self.inputFile[i]); // Copy the Line
-    Inc(i);
-  end;
-  length := i - index - 1;
-  self.output.Add(''); // An empty line at the end of a song part
-end;
-
-{
- For CCLI-to-Song-Convertion: Finds and inserts the appropriate repetitional parts (mostly used after stanza):
- 1. Pre-Chorus(es)
- 2. The latest Chorus
-}
-procedure TSong.IncludeRepetitionalParts;
-var
-  i, key: Integer;
-  foundChorus: Boolean;
-begin
-  { Find the latest Chorus, print it as well }
-  foundChorus := False;
-  for i := 0 to self.PositionDict.Count - 1 do
-  begin
-    if (LowerCase(self.PositionDict.Keys[i]) = LowerCase('PreChorus')) Or
-      (LowerCase(self.PositionDict.Keys[i]) = LowerCase('Pre-Chorus')) then
-      WritePart(self.PositionDict.Data[i]);
-    if pos('Chorus', self.PositionDict.Keys[i]) > 0 then
-    begin
-      key := self.PositionDict.Data[i];
-      foundChorus := True;
-    end;
-  end;
-  if foundChorus then WritePart(key);
-end;
-
-{
- For CCLI-to-Song-Convertion: Finds and inserts the latest Refrain.
-}
-procedure TSong.IncludeLatestRefrain;
-var
-  i, key: Integer;
-  foundChorus: Boolean;
-begin
-  foundChorus := False;
-  for i := 0 to self.PositionDict.Count - 1 do
-  begin
-    if pos('Chorus', self.PositionDict.Keys[i]) > 0 then
-    begin
-      key := self.PositionDict.Data[i];
-      foundChorus := True;
-    end;
-  end;
-  if foundChorus then WritePart(key);
-end;
-
-function StringListToString(StringList: TStringList): String;
-var
-  s: String;
-  i: Integer;
-begin
-  s := '';
-  if StringList.Count < 1 then exit(s);
-  for i := 0 to StringList.Count - 2 do
-  begin
-    s := s + StringList.Strings[i] + LineEnding;
-  end;
-  Result := s;
-end;
-
-procedure TSong.importSongFormatFile;
-var
-  i, colonPos: Integer;
-  curLineText, key, Value: String;
-  contentStarted: Boolean;
-begin
-  GetSongNameWithoutEnding;
-  // We add the title of the song from the CompleteFilePath (will be overridden if stated otherwise)
-  self.MetaDict.Add('title', self.FileNameWithoutEnding);
-  contentStarted := False;
-  for i := 0 to self.inputFile.Count - 1 do
-  begin
-    curLineText := self.inputFile.Strings[i];
-    if pos('#', curLineText) = 1 then
-    begin
-      { Split only on the first colon so that values containing colons
-        (e.g. "#bible: John 3:16") are preserved in full. }
-      colonPos := pos(':', curLineText);
-      if colonPos > 1 then
-      begin
-        key   := Trim(Copy(curLineText, 2, colonPos - 2));
-        Value := Trim(Copy(curLineText, colonPos + 1, MaxInt));
-        if (key <> '') and (Value <> '') then
-          self.MetaDict.AddOrSetData(LowerCase(key), Value);
-      end;
-    end
-    else
-    if (Trim(curLineText) = '') And (contentStarted = True) then output.Add(curLineText)
-    else if (Trim(curLineText) <> '') then
-    begin
-      output.Add(curLineText);
-      contentStarted := True;
-    end;
-  end;
-end;
-
-procedure TSong.DecideFileFormatAndContinue;
-var
-  songfileextension: String;
-begin
-  songfileextension := ExtractFileExt(self.CompleteFilePath);
-  if self.IsCCLIFile then // CCLI-Songselect file
-    self.importCCLISongFile
-  else // SongFormat-File
-    self.importSongFormatFile;
-end;
-
-{ This function finds out which format the song has and calls the specific import function }
-procedure TSong.importSongFile;
-begin
-  if self.CompleteFilePath <> '' then
-    self.inputFile.LoadFromFile(self.CompleteFilePath);
-  DecideFileFormatAndContinue;
-  self.strip;
 end;
 
 procedure TSong.importSongfile(filepath: String);
 begin
+  TakeSong(SonglibOpenFile(filepath));
   self.CompleteFilePath := filepath;
-  importSongFile;
+  self.FileNameWithoutEnding := ExtractSongName(filepath);
 end;
 
-procedure TSong.importSongFromStringList(stringlist: TStringList);
+procedure TSong.importSongFromStringList(stringlist: TStringList; Title: String);
 begin
-  self.inputFile.Assign(stringlist);
-  self.importSongFormatFile;
+  TakeSong(SonglibOpenText(stringlist.Text, Title + '.song'));
+  self.CompleteFilePath := '';
+  self.FileNameWithoutEnding := Title;
 end;
 
-function TSong.ParseMetaData(MetaLogic: String): String;
+procedure TSong.TakeSong(Song: TSonglibSong);
+begin
+  SonglibFree(FSong);
+  FSong := Song;
+  ReadSongInfo;
+  ReduceToTwoLanguages;
+end;
+
+procedure TSong.ReduceToTwoLanguages;
 var
-  ParseString: String;
+  Main, Second, FileFormat: String;
+  Reduced: TSonglibSong;
 begin
-  { Prepare String for Syntax }
-  MetaLogic := StringReplace(MetaLogic, LineEnding, ' ' + LineEnding +
-    ' ', [rfReplaceAll, rfIgnoreCase]);
-  MetaLogic := StringReplace(MetaLogic, '{', ' {', [rfReplaceAll]);
-  MetaLogic := StringReplace(MetaLogic, '}', '} ', [rfReplaceAll]);
-  MetaLogic := StringReplace(MetaLogic, '{ ', '{', [rfReplaceAll]);
-  MetaLogic := StringReplace(MetaLogic, ' }', '}', [rfReplaceAll]);
-  MetaLogic := StringReplace(MetaLogic, '{% ', '{%', [rfReplaceAll]);
-  MetaLogic := StringReplace(MetaLogic, ' %}', '%}', [rfReplaceAll]);
-  { The Magig happens here }
-  ParseString := ParseMetaData(MetaLogic, 0);
-  { Afterwards, we do some replacements and Trimming to make the string more beautiful }
-  ParseString := StringReplace(ParseString, '  ', ' ', [rfReplaceAll]);
-  while pos(LineEnding + ' ', ParseString) > 0 do
-    ParseString := StringReplace(ParseString, LineEnding + ' ', LineEnding,
-      [rfReplaceAll]);
-  ParseString := Trim(ParseString);
-  Result := ParseString;
+  { The song format has two languages at most, and the library handles them already }
+  if (FFormat = FORMAT_SONG) Or (FImportError <> '') then Exit;
+  if not FindTwoLanguages(SonglibToJSON(FSong), Main, Second) then Exit;
+  Reduced := SonglibOpenText(WriteBilingualSong(FSong, Main, Second), 'reduced.song');
+  SonglibFree(FSong);
+  FSong := Reduced;
+  FileFormat := FFormat;
+  ReadSongInfo;
+  FFormat := FileFormat;
 end;
 
-function TSong.ParseMetaData(MetaLogic: String; Count: Integer): String;
+procedure TSong.ReadSongInfo;
 var
-  strArray: TStringArray;
-  Word, prop: String;
+  Info, Tags: TJSONObject;
+  Line: TJSONEnum;
+  i: Integer;
 begin
-  {Add a space to every lineending, so that the split is done successfully }
-  strArray := MetaLogic.Split(' ');
-  if Count >= length(strArray) then exit(''); // End-Point of recursional function
-  Word := strArray[Count];
-  if (pos('{%', Word) = 1) And (pos('%}', Word) > 1) And (pos('end', Word) <= 0) then
-  begin
-    prop := Trim(Copy(Word, 3, pos('%}', Word) - 3));
-    if self.MetaDict.IndexOf(lowerCase(prop)) >= 0 then
-      Exit(StringReplace(Word, '{%' + prop + '%}', '', []) + ' ' +
-        ParseMetaData(MetaLogic, Count + 1))
+  self.output.Clear;
+  self.MetaDict.Clear;
+  Info := GetJSON(SonglibInfo(FSong)) as TJSONObject;
+  try
+    FFormat := Info.Strings['format'];
+    { The error is null if there is none }
+    if Info.Nulls['error'] then FImportError := ''
     else
-    begin
-      while (pos('{%end%}', Word) = 0) And (pos(LineEnding, Word) = 0) And
-        (Count < length(strArray) - 1) do
-      begin
-        Inc(Count);
-        Word := strArray[Count];
-      end;
-      Exit(ParseMetaData(MetaLogic, Count + 1));
-    end;
-  end
-  else if (pos('{', Word) = 1) And (pos('}', Word) > 1) then
-  begin
-    prop := Trim(Copy(Word, 2, pos('}', Word) - 2));
-    if self.MetaDict.IndexOf(lowerCase(prop)) >= 0 then
-      Word := StringReplace(Word, '{' + prop + '}', self.MetaDict[lowerCase(prop)],
-        [rfReplaceAll, rfIgnoreCase])
-    else
-      Word := '';
-    Result := Word + ' ' + ParseMetaData(MetaLogic, Count + 1);
-  end
-  else if (pos('{%end%}', Word) > 0) then
-    Result := StringReplace(Word, '{%end%}', '', []) + ' ' +
-      ParseMetaData(MetaLogic, Count + 1)
-  else
-    Result := Word + ' ' + ParseMetaData(MetaLogic, Count + 1);
+      FImportError := Info.Strings['error'];
+    Tags := Info.Objects['tags'];
+    for i := 0 to Tags.Count - 1 do
+      self.MetaDict.Add(Tags.Names[i], AdjustLineBreaks(Tags.Items[i].AsString));
+    for Line In Info.Arrays['lyrics'] do
+      self.output.Add(Line.Value.AsString);
+  finally
+    Info.Free;
+  end;
+end;
+
+procedure TSong.RequireSong;
+begin
+  if FSong = nil then
+    raise ESonglibError.Create('No song has been imported.');
+end;
+
+function TSong.ParseMetaData(Template: String): String;
+begin
+  RequireSong;
+  try
+    Result := AdjustLineBreaks(SonglibRenderMeta(FSong, Template));
+  except
+    on ESonglibError do Result := '';
+  end;
+end;
+
+function TSong.IsValidMetaTemplate(Template: String; out ErrorMessage: String): Boolean;
+begin
+  RequireSong;
+  ErrorMessage := '';
+  try
+    SonglibRenderMeta(FSong, Template);
+  except
+    on E: ESonglibError do ErrorMessage := E.Message;
+  end;
+  Result := ErrorMessage = '';
+end;
+
+function TSong.CreateSlidesJSON(SettingsJSON: String): String;
+begin
+  RequireSong;
+  Result := SonglibSlides(FSong, SettingsJSON);
 end;
 
 procedure TSong.exportAsSongFile(outputfilename: String);
 var
   outputcontent: TStringList;
-  i: Integer;
 begin
+  outputcontent := TStringList.Create;
   try
-    outputcontent := TStringList.Create;
     outputcontent.Text := self.ExportAsSongFile;
     outputcontent.SaveToFile(outputfilename, TEncoding.UTF8);
   finally
-    outputcontent.Destroy;
+    outputcontent.Free;
   end;
 end;
 
 function TSong.ExportAsSongFile: String;
-var
-  outputcontent: TStringList;
-  i: Integer;
 begin
-  outputcontent := TStringList.Create;
-  for i := 0 to self.MetaDict.Count - 1 do
-    outputcontent.Add('#' + self.MetaDict.Keys[i] + ': ' + self.MetaDict.Data[i]);
-  outputcontent.Add('');
-  outputcontent.AddStrings(self.output);
-  Result := Trim(outputcontent.Text);
-  OutputContent.Destroy;
+  RequireSong;
+  Result := Trim(AdjustLineBreaks(SonglibToSongFormat(FSong)));
 end;
 
 function TSong.IsCCLIFile: Boolean;
-var
-  i: Integer;
 begin
-  // In the first two cases, the result is obvious because of the file ending
-  if ExtractFileExt(self.CompleteFilePath) = '.song' then exit(False);
-  if ExtractFileExt(self.CompleteFilePath) = '.ccli' then exit(True);
-
-  // If we have a txt-file, we have to determine the song file format by its content
-  if ExtractFileExt(self.CompleteFilePath) = '.txt' then
-  begin
-    for i := 0 to inputFile.Count - 1 do
-      if (pos(CCLIWEBPAGE, inputfile.Strings[i]) > 0) Or
-        (pos('CCLI', inputfile.Strings[i]) > 0) then exit(True);
-  end;
-  Result := False;
-end;
-
-procedure TSong.strip;
-var
-  i: Integer;
-begin
-  i := output.Count - 1;
-  try
-    while (i > 0) And (Trim(output.Strings[i]) = '') do  // We leave at least one line
-    begin
-      output.Delete(i);
-      i := i - 1;
-    end;
-  finally
-  end;
-end;
-
-function TSong.compareWithOtherSong(TheSong: TSong): Boolean;
-var
-  i: Integer;
-begin
-  self.strip;
-  TheSong.strip;
-  if self.output.Count <> TheSong.output.Count then Exit(False);
-  for i := 0 to self.output.Count - 1 do
-    if self.output.Strings[i] <> TheSong.output.Strings[i] then Exit(False);
-  if self.MetaDict.Count <> TheSong.MetaDict.Count then Exit(False);
-  for i := 0 to self.MetaDict.Count - 1 do
-    if ((self.MetaDict.Keys[i] <> TheSong.MetaDict.Keys[i]) And
-      (self.MetaDict.Data[i] <> TheSong.MetaDict.Data[i])) then exit(False);
-  // If the function arrives here, the two songs should be the same.
-  Result := True;
+  Result := FFormat = FORMAT_CCLI;
 end;
 
 procedure TSong.Reset;
 begin
-  if (self.inputFile.Text = '') Or (self.output.Text = '') then exit;
-  self.output.Clear;
-  self.FileNameWithoutEnding := '';
-  self.importSongFile;
+  if self.CompleteFilePath <> '' then
+    self.importSongfile(self.CompleteFilePath)
+  else if FSong <> nil then
+    ReadSongInfo;
 end;
 
 function TSong.IsEmpty: Boolean;

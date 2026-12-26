@@ -36,7 +36,7 @@ type
     NextSongFile: TStringList;
     SongTeXIsSelection: Boolean;
     constructor Create;
-    destructor Destroy;
+    destructor Destroy; override;
     procedure AddFile(SongFile: TRepoFile);
     procedure SaveTofile(FileName: String);
     procedure LoadFromFile(FileName: String);
@@ -50,6 +50,9 @@ type
   end;
 
 implementation
+
+uses
+  TextFileHandler;
 
 constructor TSongTeXFile.Create;
 begin
@@ -73,12 +76,19 @@ end;
 procedure TSongTeXFile.AddFile(SongFile: TRepoFile);
 var SongFileContent: TStringList;
 begin
-  SetLength(SongFiles, length(SongFiles)+1);
+  { The song may have been archived or deleted in the meantime: skip it so the
+    remaining songs can still be exported. }
+  if (SongFile = nil) or (not FileExists(SongFile.FilePath)) then Exit;
   SongFileContent := TStringList.Create;
-  SongFileContent.LoadFromFile(SongFile.FilePath);
-  FileContent.Add('\beginfile{' + SongFile.FileName + '}');
-  fileContent.AddStrings(SongFileContent);
-  FileContent.Add('\endfile');
+  try
+    { SongBeamer files may be encoded differently from the rest of the SongTeX file }
+    SongFileContent.Text := ReadTextFile(SongFile.FilePath);
+    FileContent.Add('\beginfile{' + SongFile.FileName + '}');
+    fileContent.AddStrings(SongFileContent);
+    FileContent.Add('\endfile');
+  finally
+    SongFileContent.Free;
+  end;
 end;
 
 procedure TSongTeXFile.SaveTofile(FileName: String);

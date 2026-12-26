@@ -2,6 +2,10 @@
 # Runs Lazbuild to build the project for release purpose
 #
 
+set -e
+
+./build-songlib.sh
+
 cd src
 lazbuild -B --ws="qt6" bgrabitmap/bgrabitmap/bgrabitmappack.lpk
 lazbuild -B --ws="qt6" metadarkstyle/metadarkstyle.lpk

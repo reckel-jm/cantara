@@ -91,13 +91,13 @@ msgstr "Augmenter la luminosité de "
 
 #: settings.strdefaultmetatemplate
 msgid ""
-"{%author%}Author: {author}\n"
-"{%bible%}Bible Reference: {bible}\n"
-"{%ccli-songnumber%}CCLI song number: {ccli-songnumber} | License Number: {ccli-licensenumber}"
+"{{#if author}}Author: {{author}}{{/if}}\n"
+"{{#if bible}}Bible Reference: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}CCLI song number: {{ccli_song_number}} | License Number: {{ccli_license_number}}{{/if}}"
 msgstr ""
-"{%author%}Auteur : {author}\n"
-"{%bible%}Référence biblique : {bible}\n"
-"{%ccli-songnumber%}Numéro de chanson CCLI : {ccli-songnumber} | Numéro de licence : {ccli-licensenumber}"
+"{{#if author}}Auteur : {{author}}{{/if}}\n"
+"{{#if bible}}Référence biblique : {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}Numéro de chanson CCLI : {{ccli_song_number}} | Numéro de licence : {{ccli_license_number}}{{/if}}"
 
 #: settings.strerrorcaption
 msgctxt "settings.strerrorcaption"
@@ -566,10 +566,6 @@ msgctxt "tfrmsettings.caption"
 msgid "Settings"
 msgstr "Paramètres"
 
-#: tfrmsettings.cbblackscreenonempty.caption
-msgid "Show black screen when slide is empty"
-msgstr "Afficher un écran noir quand la diapositive est vide"
-
 #: tfrmsettings.cbemptyframe.caption
 msgid "Empty slide between songs"
 msgstr "Diapositive vide entre les chansons"
@@ -621,10 +617,6 @@ msgstr "Chemin du répertoire des chansons :"
 #: tfrmsettings.lblalignment.caption
 msgid "Alignment: "
 msgstr "Alignement : "
-
-#: tfrmsettings.lblfadems.caption
-msgid "ms"
-msgstr "ms"
 
 #: tfrmsettings.lblimagebrightness.caption
 msgid "Change Image Transparency:"
@@ -801,10 +793,6 @@ msgstr "Rechercher…"
 msgid "Information about the Program"
 msgstr "Informations sur le programme"
 
-#: tfrmsongs.itemeditsongstyle.caption
-msgid "Edit song style..."
-msgstr "Modifier le style de la chanson…"
-
 #: tfrmsongs.itemend.caption
 msgctxt "tfrmsongs.itemend.caption"
 msgid "Close"
@@ -905,78 +893,6 @@ msgstr "Panneau d’état SongTeX"
 #: tfrmsongs.savedialog.title
 msgid "Save Song List"
 msgstr "Enregistrer la liste des chansons"
-
-#: tfrmsongstyle.btnbrowsebgimage.caption
-msgid "Browse..."
-msgstr "Parcourir…"
-
-#: tfrmsongstyle.btncancel.caption
-msgid "Cancel"
-msgstr "Annuler"
-
-#: tfrmsongstyle.btnfont.caption
-msgid "Select font..."
-msgstr "Sélectionner la police…"
-
-#: tfrmsongstyle.btnok.caption
-msgid "OK"
-msgstr "OK"
-
-#: tfrmsongstyle.btnreset.caption
-msgid "Reset to global default"
-msgstr "Réinitialiser aux valeurs globales par défaut"
-
-#: tfrmsongstyle.caption
-msgid "Song Style Override"
-msgstr "Remplacement du style de la chanson"
-
-#: tfrmsongstyle.cbshowbgimage.caption
-msgid "Show background image"
-msgstr "Afficher l’image de fond"
-
-#: tfrmsongstyle.cbusecustomstyle.caption
-msgid "Use custom style for this song"
-msgstr "Utiliser un style personnalisé pour cette chanson"
-
-#: tfrmsongstyle.gbalign.caption
-msgid "Horizontal Alignment"
-msgstr "Alignement horizontal"
-
-#: tfrmsongstyle.gbbackground.caption
-msgid "Background"
-msgstr "Arrière-plan"
-
-#: tfrmsongstyle.gbfont.caption
-msgid "Font && Text Colour"
-msgstr "Police et couleur du texte"
-
-#: tfrmsongstyle.gbpreview.caption
-msgid "Preview"
-msgstr "Aperçu"
-
-#: tfrmsongstyle.lblalignlabel.caption
-msgid "Alignment:"
-msgstr "Alignement :"
-
-#: tfrmsongstyle.lblbgcolorlabel.caption
-msgid "Background colour:"
-msgstr "Couleur d’arrière-plan :"
-
-#: tfrmsongstyle.lblbgimagelabel.caption
-msgid "Path:"
-msgstr "Chemin :"
-
-#: tfrmsongstyle.lblfontpreview.caption
-msgid "Arial, 24 pt"
-msgstr "Arial, 24 pt"
-
-#: tfrmsongstyle.lbltextcolorlabel.caption
-msgid "Text colour:"
-msgstr "Couleur du texte :"
-
-#: tfrmsongstyle.lbltransparency.caption
-msgid "Transparency (%):"
-msgstr "Transparence (%) :"
 
 #: tfrmwelcome.btnaddexamplesong.caption
 msgid "Add \"Amazing Grace\" as an example"

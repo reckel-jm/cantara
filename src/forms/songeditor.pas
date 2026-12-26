@@ -70,8 +70,13 @@ type
     function CreateEditorFrame(Frame: TFrame): TfrmDisplaySongContent;
     function RepoContainsSongName(songname: String): Boolean;
     function CheckCanClose(Page: TTabSheet): Boolean;
+    { Asks the user for a new song name until it is valid and does not exist yet.
+      Returns False if the user cancels. }
+    function AskForNewSongName(var NewSongName: String): Boolean;
   public
     procedure loadRepo(SongRepositoryArray: TRepoArray);
+    { Returns True if the repo file is opened in one of the editor tabs. }
+    function RepoFileIsInUse(RepoFile: TRepoFile): Boolean;
   end;
 
 var
@@ -135,28 +140,18 @@ var
   i: Integer;
 begin
   NewSongName := OldSongName;
-  if InputQuery(StrNewFileCaption, StrNewFileContent, NewSongName) = False then
-    Exit;
-  while (RepoContainsSongName(NewSongName)) do
-  begin
-    ShowMessage(StrFileNameExists);
-    if InputQuery(StrNewFileCaption, StrNewFileContent, NewSongName) = False then
-      Exit;
-  end;
-  while (Pos(PathDelim, NewSongName) > 0) Or (length(NewSongName) < 1) do
-  begin
-    ShowMessage(StrInvalidFileName);
-    if InputQuery(StrNewFileCaption, StrNewFileContent, NewSongName) = False then
-      Exit;
-  end;
+  if not AskForNewSongName(NewSongName) then Exit;
+  if PageControl.ActivePage = nil then Exit;
   Frame := PageControl.ActivePage.FindChildControl('ContentFrame') As TFrame;
   if (Frame Is TfrmDisplaySongContent) then
   begin
     RepoFile := TRepoFile.Create;
     RepoFile.Name := NewSongName;
-    RepoFile.FileExtension := '.song';
+    { The content is copied as it is, so the copy has the same format }
+    RepoFile.FileExtension :=
+      ExtractSongFileExt((Frame As TfrmDisplaySongContent).openFile.FileName);
     RepoFile.FileName := RepoFile.Name + RepoFile.FileExtension;
-    NewFilePath := frmSettings.edtRepoPath.Text + PathDelim + NewSongName + '.song';
+    NewFilePath := frmSettings.edtRepoPath.Text + PathDelim + RepoFile.FileName;
     RepoFile.FilePath := NewFilePath;
     (Frame As TfrmDisplaySongContent).memoCode.Lines.SaveToFile(NewFilePath, TEncoding.UTF8);
     SetLength(Repo, Length(Repo) + 1);
@@ -179,14 +174,20 @@ begin
     (FileExists((Frame As TfrmDisplaySongContent).openFile.FilePath)) then
   begin
     RepoFile := (Frame As TfrmDisplaySongContent).openFile;
+    { Ask for unsaved changes before the file gets moved. Otherwise the changes
+      would be saved to the old location after archiving. }
+    if not CheckCanClose(PageControl.ActivePage) then Exit;
     NewFilePath := frmSettings.edtRepoPath.Text + PathDelim +
       editordisplaysongcontent.ArchiveFolderName + PathDelim + RepoFile.FileName;
-    if Not RenameFile(RepoFile.FilePath, NewFilePath) then
+    { The archive folder does not exist before the first song gets archived }
+    ForceDirectories(ExtractFileDir(NewFilePath));
+    if FileExists(NewFilePath) Or (Not RenameFile(RepoFile.FilePath, NewFilePath)) then
     begin
       ShowMessage(StrCanNotArchivate);
       Exit;
     end;
-    CloseCurrentTab;
+    PageControl.ActivePage.Free;
+    if PageControl.PageCount = 0 then CreateNewTab;
     frmSongs.AskToReloadRepo;
     loadRepo(SongSelection.repo);
     LoadRepoIntoSongListbox;
@@ -203,21 +204,7 @@ var
   RepoFile: TRepoFile;
 begin
   NewSongName := '';
-  if InputQuery(StrNewFileCaption, StrNewFileContent, NewSongName) = False then
-    Exit;
-  while (RepoContainsSongName(NewSongName)) do
-  begin
-    ShowMessage(StrFileNameExists);
-    if InputQuery(StrNewFileCaption, StrNewFileContent, NewSongName) = False then
-      Exit;
-  end;
-  // no path delims in song name as this will cause an exception
-  while (Pos(PathDelim, NewSongName) > 0) Or (length(NewSongName) < 1) do
-  begin
-    ShowMessage(StrInvalidFileName);
-    if InputQuery(StrNewFileCaption, StrNewFileContent, NewSongName) = False then
-      Exit;
-  end;
+  if not AskForNewSongName(NewSongName) then Exit;
   DummyFile := TStringList.Create;
   RepoFile := TRepoFile.Create;
   RepoFile.Name := NewSongName;
@@ -239,10 +226,50 @@ function TfrmSongEdit.RepoContainsSongName(songname: String): Boolean;
 var
   i: Integer;
 begin
+  { Compare case insensitive, as file systems like the ones of Windows and macOS
+    do not distinguish between upper and lower case. }
   for i := 0 to Length(Repo) - 1 do
-    if Repo[i].Name = songname then
+    if AnsiCompareText(Repo[i].Name, songname) = 0 then
       Exit(True);
   Result := False;
+end;
+
+function TfrmSongEdit.AskForNewSongName(var NewSongName: String): Boolean;
+begin
+  Result := False;
+  if InputQuery(StrNewFileCaption, StrNewFileContent, NewSongName) = False then
+    Exit;
+  while True do
+  begin
+    NewSongName := Trim(NewSongName);
+    // no path delims in song name as this will cause an exception
+    if (NewSongName = '') Or (Pos('/', NewSongName) > 0) Or
+      (Pos('\', NewSongName) > 0) Or (NewSongName = '.') Or (NewSongName = '..') then
+      ShowMessage(StrInvalidFileName)
+    else if RepoContainsSongName(NewSongName) Or
+      FileExists(frmSettings.edtRepoPath.Text + PathDelim + NewSongName + '.song') then
+      ShowMessage(StrFileNameExists)
+    else
+      Exit(True);
+    if InputQuery(StrNewFileCaption, StrNewFileContent, NewSongName) = False then
+      Exit(False);
+  end;
+end;
+
+function TfrmSongEdit.RepoFileIsInUse(RepoFile: TRepoFile): Boolean;
+var
+  i: Integer;
+  Frame: TControl;
+begin
+  Result := False;
+  if RepoFile = nil then Exit;
+  for i := 0 to PageControl.PageCount - 1 do
+  begin
+    Frame := PageControl.Pages[i].FindChildControl('ContentFrame');
+    if (Frame Is TfrmDisplaySongContent) and
+      (TfrmDisplaySongContent(Frame).openFile = RepoFile) then
+      Exit(True);
+  end;
 end;
 
 procedure TfrmSongEdit.menuItemSaveClick(Sender: TObject);
@@ -472,6 +499,9 @@ end;
 
 procedure TfrmSongEdit.LoadSelectedSongContent;
 begin
+  { A click on the empty area of the list does not select an item }
+  if (lsSongs.ItemIndex < 0) or (lsSongs.Items.Objects[lsSongs.ItemIndex] = nil) then
+    Exit;
   loadFileIntoTabs(lsSongs.Items.Objects[lsSongs.ItemIndex] As TRepoFile);
 end;
 

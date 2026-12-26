@@ -91,13 +91,13 @@ msgstr "افزایش روشنایی به میزان "
 
 #: settings.strdefaultmetatemplate
 msgid ""
-"{%author%}Author: {author}\n"
-"{%bible%}Bible Reference: {bible}\n"
-"{%ccli-songnumber%}CCLI song number: {ccli-songnumber} | License Number: {ccli-licensenumber}"
+"{{#if author}}Author: {{author}}{{/if}}\n"
+"{{#if bible}}Bible Reference: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}CCLI song number: {{ccli_song_number}} | License Number: {{ccli_license_number}}{{/if}}"
 msgstr ""
-"{%author%}نویسنده: {author}\n"
-"{%bible%}مرجع کتاب مقدس: {bible}\n"
-"{%ccli-songnumber%}شماره آهنگ CCLI: {ccli-songnumber} | شماره مجوز: {ccli-licensenumber}"
+"{{#if author}}نویسنده: {{author}}{{/if}}\n"
+"{{#if bible}}مرجع کتاب مقدس: {{bible}}{{/if}}\n"
+"{{#if ccli_song_number}}شماره آهنگ CCLI: {{ccli_song_number}} | شماره مجوز: {{ccli_license_number}}{{/if}}"
 
 #: settings.strerrorcaption
 msgctxt "settings.strerrorcaption"
@@ -566,10 +566,6 @@ msgctxt "tfrmsettings.caption"
 msgid "Settings"
 msgstr "تنظیمات"
 
-#: tfrmsettings.cbblackscreenonempty.caption
-msgid "Show black screen when slide is empty"
-msgstr "نمایش صفحه سیاه وقتی اسلاید خالی است"
-
 #: tfrmsettings.cbemptyframe.caption
 msgid "Empty slide between songs"
 msgstr "اسلاید خالی بین آهنگ‌ها"
@@ -621,10 +617,6 @@ msgstr "مسیر مخزن آهنگ‌ها:"
 #: tfrmsettings.lblalignment.caption
 msgid "Alignment: "
 msgstr "ترازبندی: "
-
-#: tfrmsettings.lblfadems.caption
-msgid "ms"
-msgstr "میلی‌ثانیه"
 
 #: tfrmsettings.lblimagebrightness.caption
 msgid "Change Image Transparency:"
@@ -801,10 +793,6 @@ msgstr "جستجو…"
 msgid "Information about the Program"
 msgstr "اطلاعات درباره برنامه"
 
-#: tfrmsongs.itemeditsongstyle.caption
-msgid "Edit song style..."
-msgstr "ویرایش سبک آهنگ…"
-
 #: tfrmsongs.itemend.caption
 msgctxt "tfrmsongs.itemend.caption"
 msgid "Close"
@@ -905,78 +893,6 @@ msgstr "پنل وضعیت SongTeX"
 #: tfrmsongs.savedialog.title
 msgid "Save Song List"
 msgstr "ذخیره فهرست آهنگ‌ها"
-
-#: tfrmsongstyle.btnbrowsebgimage.caption
-msgid "Browse..."
-msgstr "مرور…"
-
-#: tfrmsongstyle.btncancel.caption
-msgid "Cancel"
-msgstr "لغو"
-
-#: tfrmsongstyle.btnfont.caption
-msgid "Select font..."
-msgstr "انتخاب فونت…"
-
-#: tfrmsongstyle.btnok.caption
-msgid "OK"
-msgstr "تأیید"
-
-#: tfrmsongstyle.btnreset.caption
-msgid "Reset to global default"
-msgstr "بازگرداندن به پیش‌فرض سراسری"
-
-#: tfrmsongstyle.caption
-msgid "Song Style Override"
-msgstr "نادیده گرفتن سبک آهنگ"
-
-#: tfrmsongstyle.cbshowbgimage.caption
-msgid "Show background image"
-msgstr "نمایش تصویر پس‌زمینه"
-
-#: tfrmsongstyle.cbusecustomstyle.caption
-msgid "Use custom style for this song"
-msgstr "استفاده از سبک سفارشی برای این آهنگ"
-
-#: tfrmsongstyle.gbalign.caption
-msgid "Horizontal Alignment"
-msgstr "تراز افقی"
-
-#: tfrmsongstyle.gbbackground.caption
-msgid "Background"
-msgstr "پس‌زمینه"
-
-#: tfrmsongstyle.gbfont.caption
-msgid "Font && Text Colour"
-msgstr "فونت و رنگ متن"
-
-#: tfrmsongstyle.gbpreview.caption
-msgid "Preview"
-msgstr "پیش‌نمایش"
-
-#: tfrmsongstyle.lblalignlabel.caption
-msgid "Alignment:"
-msgstr "تراز:"
-
-#: tfrmsongstyle.lblbgcolorlabel.caption
-msgid "Background colour:"
-msgstr "رنگ پس‌زمینه:"
-
-#: tfrmsongstyle.lblbgimagelabel.caption
-msgid "Path:"
-msgstr "مسیر:"
-
-#: tfrmsongstyle.lblfontpreview.caption
-msgid "Arial, 24 pt"
-msgstr "Arial، ۲۴ نقطه"
-
-#: tfrmsongstyle.lbltextcolorlabel.caption
-msgid "Text colour:"
-msgstr "رنگ متن:"
-
-#: tfrmsongstyle.lbltransparency.caption
-msgid "Transparency (%):"
-msgstr "شفافیت (٪):"
 
 #: tfrmwelcome.btnaddexamplesong.caption
 msgid "Add \"Amazing Grace\" as an example"

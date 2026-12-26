@@ -1,5 +1,5 @@
 name: cantara
-version: '2.7.1'
+version: '2.8.1'
 summary: Open Source Song Presentation Software for Churches and Small Groups
 description: |
   A simple, lightweight but powerful program for song presentation in churches,
@@ -25,6 +25,8 @@ apps:
     desktop: cantara.desktop
     extensions: [ "kde-neon-6" ]
     plugs:
+      - home               # access to the song repository
+      - removable-media    # has to be connected by the user
       - desktop
       - desktop-legacy
       - opengl
@@ -42,10 +44,7 @@ parts:
     build-packages:
       - build-essential
       - git
-      - lcl
-      - lcl-utils
-      - lazarus          # Pulls in Lazarus IDE and LCL
-      - fpc              # Pulls in Free Pascal Compiler
+      - curl
       - wget
     stage-packages:
       # - libqt5pas1       # Runtime library bundled into the final
@@ -93,6 +92,20 @@ parts:
       wget "https://github.com/davidbannon/libqt6pas/releases/download/v6.2.10/libqt6pas6-dev_6.2.10-1_${DEB_ARCH}.deb"
       wget "https://github.com/davidbannon/libqt6pas/releases/download/v6.2.10/libqt6pas6_6.2.10-1_${DEB_ARCH}.deb"
       apt install -y "./libqt6pas6_6.2.10-1_${DEB_ARCH}.deb" "./libqt6pas6-dev_6.2.10-1_${DEB_ARCH}.deb"
+
+      # Install FPC and Lazarus. The ones of Ubuntu 24.04 are too old, so the same
+      # versions as in the CI are used.
+      ./install-fpc-lazarus.sh "$HOME/fpc-lazarus"
+      export PATH="$HOME/fpc-lazarus/fpc/bin:$HOME/fpc-lazarus/lazarus:$PATH"
+
+      # Build the cantara-songlib, which gets linked into the program. The Rust
+      # compiler of Ubuntu 24.04 is too old for it.
+      if ! command -v cargo; then
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+          | sh -s -- -y --profile minimal
+        . "$HOME/.cargo/env"
+      fi
+      ./build-songlib.sh
 
       cd src
 

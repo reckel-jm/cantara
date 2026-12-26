@@ -37,9 +37,11 @@
     </Target>
     <SearchPaths>
       <IncludeFiles Value="$(ProjOutDir)"/>
+      <Libraries Value="native/$(TargetCPU)-$(TargetOS)"/>
       <OtherUnitFiles Value="generics;exporters"/>
       <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)"/>
     </SearchPaths>
+    <Conditionals Value="// Rust needs it to catch its own errors&#xA;if TargetOS='linux' then&#xA;  CustomOptions += ' -k--eh-frame-hdr';"/>
     <CodeGeneration>
       <SmartLinkUnit Value="True"/>
       <Optimizations>
