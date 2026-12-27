@@ -21,10 +21,11 @@
 
 ### Changes
 
-- **Shared song library** ([#61](https://github.com/reckel-jm/cantara/pull/61), [#62](https://github.com/reckel-jm/cantara/pull/62)): Song files are read and slides are created by the [cantara-songlib](https://github.com/CantaraProject/cantara-songlib) (v0.8.1). This changes some details:
+- **Shared song library** ([#61](https://github.com/reckel-jm/cantara/pull/61), [#62](https://github.com/reckel-jm/cantara/pull/62)): Song files are read and slides are created by the [cantara-songlib](https://github.com/CantaraProject/cantara-songlib) (v0.8.3). This changes some details:
   - Several authors in a CCLI file are separated by commas.
   - The copyright of a CCLI file is available as `copyright`, and its numbers as `ccli_song_number` and `ccli_license_number`. The former names `ccli-songnumber` and `ccli-licensenumber` still work.
   - Several empty lines in a row no longer create empty slides.
+  - LilyPond commands in the lyrics of YAML songs are not shown, even if they stand inside a word.
 - Copying a song in the song editor keeps its file format.
 
 ### Bug Fixes
